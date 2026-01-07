@@ -195,6 +195,19 @@ public partial class DanhSachKhachHang : System.Web.UI.Page
             ScriptManager.RegisterClientScriptBlock(this, this.GetType(), "MyModal", sb.ToString(), false);
         }
 
+             ScriptManager.RegisterClientScriptBlock(this, this.GetType(), "MyModal", sb.ToString(), false);
+        }
+        else if (e.CommandName == "suaMaKH")
+        {
+            txt_editMaKH_oldCode.Text = id.Text;
+            txt_editMaKH_newCode.Text = "";
+
+            System.Text.StringBuilder sb = new System.Text.StringBuilder();
+            sb.Append(@"<script type='text/javascript'>");
+            sb.Append("$('#EditCustomerCodeModal').modal('show');");
+            sb.Append(@"</script>");
+            ScriptManager.RegisterClientScriptBlock(this, this.GetType(), "MyModal", sb.ToString(), false);
+        }
     }
 
     protected void btnLaySL_Click(object sender, EventArgs e)
@@ -453,6 +466,36 @@ public partial class DanhSachKhachHang : System.Web.UI.Page
             try
             {
                
+            }
+            catch (Exception)
+            {
+                e.Result = "0";
+            }
+        }
+    }
+
+
+
+    protected void btnCapNhatMaKH_Callback(object sender, DevExpress.Web.ASPxCallback.CallbackEventArgs e)
+    {
+        string ma_kh_cu = txt_editMaKH_oldCode.Text;
+        string ma_kh_moi = txt_editMaKH_newCode.Text.Trim();
+
+        int check_ma_kh = myCus.check_ma_khach_hang(ma_kh_moi);
+        if (check_ma_kh >= 1)
+        {
+            e.Result = "2"; // Mã khách hàng mới đã tồn tại
+        }
+        else
+        {
+             try
+            {
+                // Cập nhật mã khách hàng trong các bảng khach_hang và dm_cong_to
+                myCus.sua_ma_khach_hang(ma_kh_cu, ma_kh_moi);
+
+                e.Result = "1";
+                string log = "Sửa mã khách hàng từ: " + ma_kh_cu + " thành: " + ma_kh_moi;
+                myCon.save_log(Context.User.Identity.Name.ToString(), log, "4");
             }
             catch (Exception)
             {

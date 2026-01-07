@@ -101,7 +101,7 @@ public partial class PhatHanhHD : System.Web.UI.Page
         }
         catch (Exception ex)
         {
-            txtErr.Text = "Có lỗi";
+            txtErr.Text = "Có lỗi" +ex;
         }
 
     }
