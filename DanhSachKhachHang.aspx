@@ -353,6 +353,10 @@
                 alert("Thêm công tơ thành công");
                 location.reload();
             }
+            else if (e.result == "2") {
+                alert("Mã công tơ đã tồn tại");
+                location.reload();
+            }
             else {
                 alert("Thêm công tơ thất bại. Vui lòng thử lại!");
             }

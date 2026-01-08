@@ -194,9 +194,6 @@ public partial class DanhSachKhachHang : System.Web.UI.Page
             sb.Append(@"</script>");
             ScriptManager.RegisterClientScriptBlock(this, this.GetType(), "MyModal", sb.ToString(), false);
         }
-
-             ScriptManager.RegisterClientScriptBlock(this, this.GetType(), "MyModal", sb.ToString(), false);
-        }
         else if (e.CommandName == "suaMaKH")
         {
             txt_editMaKH_oldCode.Text = id.Text;
