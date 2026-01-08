@@ -1448,7 +1448,7 @@ public class clsKhachHang
     public void sua_ma_khach_hang(string ma_kh_cu, string ma_kh_moi)
     {
         clsConnect cnstr = new clsConnect();
-        string sqlUpdateKh = string.Format("update khach_hang set ma_kh = '{0}' where ma_kh = '{1}'", ma_kh_moi, ma_kh_cu);
+        string sqlUpdateKh = string.Format("update khach_hang set ma_kh = '{0}',ma_kh_cu = '{1}' where ma_kh = '{1}'", ma_kh_moi, ma_kh_cu);
         string sqlUpdateDmCongTo = string.Format("update dm_cong_to set ma_kh = '{0}' where ma_kh = '{1}'", ma_kh_moi, ma_kh_cu);
 
         cnstr.InsertUpdateDataTable(sqlUpdateKh);
