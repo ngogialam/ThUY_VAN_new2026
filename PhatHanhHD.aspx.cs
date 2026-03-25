@@ -3,6 +3,7 @@ using System.Web.UI.WebControls;
 using System.Data;
 using System.IO;
 using System.Xml;
+using PublishInvWS;
 public partial class PhatHanhHD : System.Web.UI.Page
 {
     private static string adminName = "eman";
@@ -68,7 +69,7 @@ public partial class PhatHanhHD : System.Web.UI.Page
             if (xmlData != null)
             {
                 PublishInvWS.PublishService service = new PublishInvWS.PublishService();
-               
+                ((System.Web.Services.Protocols.SoapHttpClientProtocol)service).Timeout = 600000;
                 var result = service.ImportAndPublishInv(adminName, adminPass, xmlData, userName, userPass, pattern, serial, 0);
               //  var result = service.ImportInv(xmlData, userName, userPass,0);
                 if (result.StartsWith("OK:"))
@@ -88,7 +89,7 @@ public partial class PhatHanhHD : System.Web.UI.Page
                 }
                 else
                 {
-                    txtErr.Text = "Có lỗi xảy ra" + result;
+                    txtErr.Text = "Có lỗi xảy ra" + result +Server.HtmlEncode(xmlData).Replace("\n", "<br/>");
                 }
 
 
