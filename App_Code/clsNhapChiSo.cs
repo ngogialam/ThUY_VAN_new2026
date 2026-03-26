@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Web;
 using System.Web.Security;
 using System.Web.UI;
@@ -937,6 +937,36 @@ public class clsNhapChiSo
             cmd.Connection = myConn;
             cmd.Parameters.Clear();
             cmd.CommandText = "update chi_so_cong_to set cs_moi='" + csmoi + "', ngay_capnhat = CONVERT( Datetime, GETDATE() ,103) where ma_cong_to='" + mact + "' and ky='" + ky + "' and id_doanh_nghiep=" + id_doanh_nghiep;
+            recordsAffected = cmd.ExecuteNonQuery();
+            cmd.Parameters.Clear();
+        }
+        catch (Exception ex)
+        {
+            throw new Exception(ex.Message, ex);
+        }
+        finally
+        {
+            if (myConn != null)
+            {
+                myConn.Close();
+            }
+        }
+        return recordsAffected;
+    }
+
+    public int cap_nhat_chi_so_cu(string mact, string cscu, string ky)
+    {
+        clsConnect cnstr = new clsConnect();
+        SqlConnection myConn = cnstr.ConnectSQL();
+        SqlCommand cmd = new SqlCommand();
+        int recordsAffected = 0;
+        string id_doanh_nghiep = myCon.get_iddoanhnghiep(HttpContext.Current.User.Identity.Name.ToString());
+        try
+        {
+            myConn.Open();
+            cmd.Connection = myConn;
+            cmd.Parameters.Clear();
+            cmd.CommandText = "update chi_so_cong_to set cs_cu='" + cscu + "', ngay_capnhat = CONVERT( Datetime, GETDATE() ,103) where ma_cong_to='" + mact + "' and ky='" + ky + "' and id_doanh_nghiep=" + id_doanh_nghiep;
             recordsAffected = cmd.ExecuteNonQuery();
             cmd.Parameters.Clear();
         }

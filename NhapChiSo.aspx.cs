@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Web.UI.WebControls;
 using System.Data;
 
@@ -145,6 +145,16 @@ public partial class NhapChiSo : System.Web.UI.Page
         if (arrData[1].Trim() != "")
         {
             int result = myNCS.cap_nhat_chi_so(arrData[0].Trim(), arrData[1].Trim(), ky);
+        }
+    }
+
+    protected void btnCapNhatCsCu_Callback(object sender, DevExpress.Web.ASPxCallback.CallbackEventArgs e)
+    {
+        String[] arrData = e.Parameter.Split('|');
+        string ky = drpKy.SelectedItem.ToString();
+        if (arrData[1].Trim() != "")
+        {
+            int result = myNCS.cap_nhat_chi_so_cu(arrData[0].Trim(), arrData[1].Trim(), ky);
         }
     }
 

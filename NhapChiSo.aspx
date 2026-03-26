@@ -1,4 +1,4 @@
-﻿<%@ Page Language="C#" Title="Nhập chỉ số" EnableEventValidation="false" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="NhapChiSo.aspx.cs" Inherits="NhapChiSo" %>
+<%@ Page Language="C#" Title="Nhập chỉ số" EnableEventValidation="false" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="NhapChiSo.aspx.cs" Inherits="NhapChiSo" %>
 
 <%@ Register Assembly="DevExpress.Web.v12.1, Version=12.1.5.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a" Namespace="DevExpress.Web.ASPxCallback" TagPrefix="dx" %>
 
@@ -98,6 +98,47 @@
             var node = (evt.target) ? evt.target : ((evt.srcElement) ? evt.srcElement : null);
             if ((evt.keyCode == 13) && (node.type == "text")) { return false; }
         }
+
+        var currentRow_CsCu = null;
+
+        function openEditCsCu(btn, mact) {
+            currentRow_CsCu = $(btn).closest('tr');
+            var currentCsCu = currentRow_CsCu.find("span[id='lblCSCu']").text();
+            $('#txtMaCT_Edit').val(mact);
+            $('#txtCsCu_Edit').val(currentCsCu);
+            $('#txtErr_CsCu').text('');
+            $('#editCsCuModal').modal('show');
+        }
+
+        function saveCsCu() {
+            var mact = $('#txtMaCT_Edit').val();
+            var cscu = $('#txtCsCu_Edit').val();
+            if (cscu === '') { 
+                $('#txtErr_CsCu').text('Vui lòng nhập chỉ số cũ'); 
+                return; 
+            }
+            
+            cbCapNhatCsCu.PerformCallback(mact + '|' + cscu);
+            
+            if (currentRow_CsCu) {
+                currentRow_CsCu.find("span[id='lblCSCu']").text(cscu);
+                var csmoi = currentRow_CsCu.find("input[type='text']").val();
+                if (csmoi) {
+                    currentRow_CsCu.find("span[id='lblDienNangTT']").text(csmoi - cscu);
+                }
+            }
+            
+            $('#editCsCuModal').modal('hide');
+        }
+
+        $(function () {
+            $('#txtCsCu_Edit').keydown(function(e) {
+                if(e.keyCode == 13) {
+                    e.preventDefault();
+                    saveCsCu();
+                }
+            });
+        });
     </script>
 </asp:Content>
 <asp:Content runat="server" ID="FeaturedContent" ContentPlaceHolderID="FeaturedContent">
@@ -163,6 +204,9 @@
                         <asp:TemplateField HeaderText="CS cũ">
                             <ItemTemplate>
                                 <asp:Label ID="lblCSCu" runat="server" Text='<%# Eval("cs_cu") %>'></asp:Label>
+                                <asp:PlaceHolder runat="server" Visible='<%# Eval("trang_thai").ToString() != "0" %>'>
+                                    <a href="javascript:void(0);" onclick='<%# Eval("ma_cong_to", "openEditCsCu(this, \"{0}\")") %>' title="Sửa chỉ số cũ" style="margin-left:5px; color:#007bff;"><i class="fa fa-edit"></i></a>
+                                </asp:PlaceHolder>
                             </ItemTemplate>
                         </asp:TemplateField>
                         <asp:TemplateField HeaderText="CS mới">
@@ -242,6 +286,36 @@
             </div>
         </div>
     </div>
+    
+    <!-- Modal Sửa CS Cũ -->
+    <div class="modal fade" id="editCsCuModal" tabindex="-1" role="dialog" aria-labelledby="editCsCuModal" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editCsCuModalLable">Cập nhật chỉ số cũ</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body m-xl-3">
+                    <div class="row mx5 mb-2">
+                        <label>Mã công tơ</label>
+                        <input type="text" class="form-control" id="txtMaCT_Edit" readonly="readonly">
+                    </div>
+                    <div class="row mx5 mb-2">
+                        <label>Chỉ số cũ mới</label>
+                        <input type="number" class="form-control" id="txtCsCu_Edit">
+                    </div>
+                    <div class="modal-footer mt-3 p-0 pt-3">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Đóng</button>
+                        <button type="button" class="btn btn-primary" onclick="saveCsCu()">Lưu</button>
+                        <div style="width: 100%;"><span id="txtErr_CsCu" style="color:red"></span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
     <dx:aspxcallback id="cbCapNhat" clientinstancename="cbCapNhat" clientidmode="Static" runat="server" oncallback="btnCapNhat_Callback" />
+    <dx:aspxcallback id="cbCapNhatCsCu" clientinstancename="cbCapNhatCsCu" clientidmode="Static" runat="server" oncallback="btnCapNhatCsCu_Callback" />
 
 </asp:Content>
