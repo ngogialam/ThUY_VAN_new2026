@@ -69,6 +69,7 @@ public class KeTienDienReport : DevExpress.XtraReports.UI.XtraReport
     private XRTableCell xrTableCell34;
     private XRTableCell xrTableCell27;
     private XRTableCell xrTableCell36;
+    private XRTableCell xrTableCell37;
     private XRTableCell xrTableCell33;
     private XRTableCell lblSh1;
     private XRTableCell lblSh2;
@@ -84,6 +85,7 @@ public class KeTienDienReport : DevExpress.XtraReports.UI.XtraReport
     private XRTableCell lblTH;
     private XRTableCell lblHCSN;
     private XRTableCell lblBN;
+    private XRTableCell lblSXD;
     private XRTableCell lblSX;
     private XRLabel xrLabel2;
     private XRLabel xrLabel1;
@@ -147,6 +149,7 @@ public class KeTienDienReport : DevExpress.XtraReports.UI.XtraReport
         this.lblTH = new DevExpress.XtraReports.UI.XRTableCell();
         this.lblHCSN = new DevExpress.XtraReports.UI.XRTableCell();
         this.lblBN = new DevExpress.XtraReports.UI.XRTableCell();
+        this.lblSXD = new DevExpress.XtraReports.UI.XRTableCell();
         this.lblSX = new DevExpress.XtraReports.UI.XRTableCell();
         this.lblGhiChu = new DevExpress.XtraReports.UI.XRTableCell();
         this.Detail = new DevExpress.XtraReports.UI.DetailBand();
@@ -194,6 +197,7 @@ public class KeTienDienReport : DevExpress.XtraReports.UI.XtraReport
         this.xrTableCell30 = new DevExpress.XtraReports.UI.XRTableCell();
         this.xrTableCell34 = new DevExpress.XtraReports.UI.XRTableCell();
         this.xrTableCell36 = new DevExpress.XtraReports.UI.XRTableCell();
+        this.xrTableCell37 = new DevExpress.XtraReports.UI.XRTableCell();
         this.xrTableCell33 = new DevExpress.XtraReports.UI.XRTableCell();
         this.xrLabel5 = new DevExpress.XtraReports.UI.XRLabel();
         this.xrLabel3 = new DevExpress.XtraReports.UI.XRLabel();
@@ -250,7 +254,6 @@ public class KeTienDienReport : DevExpress.XtraReports.UI.XtraReport
             this.lblSh3,
             this.lblSh4,
             this.lblSh5,
-            this.lblSh6,
             this.lblNT,
             this.lblBV,
             this.lblKD,
@@ -258,6 +261,7 @@ public class KeTienDienReport : DevExpress.XtraReports.UI.XtraReport
             this.lblTH,
             this.lblHCSN,
             this.lblBN,
+            this.lblSXD,
             this.lblSX,
             this.lblGhiChu});
         this.xrTableRow1.Name = "xrTableRow1";
@@ -443,6 +447,15 @@ public class KeTienDienReport : DevExpress.XtraReports.UI.XtraReport
         this.lblBN.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleRight;
         this.lblBN.Weight = 0.29119108844871067D;
         // 
+        // lblSXD
+        //
+        this.lblSXD.Font = new System.Drawing.Font("Times New Roman", 9.75F);
+        this.lblSXD.Name = "lblSXD";
+        this.lblSXD.StylePriority.UseFont = false;
+        this.lblSXD.StylePriority.UseTextAlignment = false;
+        this.lblSXD.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleRight;
+        this.lblSXD.Weight = 0.29119108983667197D;
+        //
         // lblSX
         // 
         this.lblSX.Font = new System.Drawing.Font("Times New Roman", 9.75F);
@@ -715,7 +728,6 @@ public class KeTienDienReport : DevExpress.XtraReports.UI.XtraReport
             this.xrTableCell25,
             this.xrTableCell13,
             this.xrTableCell26,
-            this.xrTableCell14,
             this.xrTableCell32,
             this.xrTableCell23,
             this.xrTableCell29,
@@ -723,6 +735,7 @@ public class KeTienDienReport : DevExpress.XtraReports.UI.XtraReport
             this.xrTableCell31,
             this.xrTableCell30,
             this.xrTableCell34,
+            this.xrTableCell37,
             this.xrTableCell36,
             this.xrTableCell33});
         this.xrTableRow2.Name = "xrTableRow2";
@@ -917,7 +930,7 @@ public class KeTienDienReport : DevExpress.XtraReports.UI.XtraReport
         this.xrTableCell14.Name = "xrTableCell14";
         this.xrTableCell14.StylePriority.UseBorders = false;
         this.xrTableCell14.StylePriority.UseTextAlignment = false;
-        this.xrTableCell14.Text = "Mức 6";
+        this.xrTableCell14.Text = "";
         this.xrTableCell14.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
         this.xrTableCell14.Weight = 9.2181335630413415D;
         // 
@@ -1011,6 +1024,17 @@ public class KeTienDienReport : DevExpress.XtraReports.UI.XtraReport
         this.xrTableCell34.Text = "BN";
         this.xrTableCell34.Weight = 9.2181323528186958D;
         // 
+        // xrTableCell37
+        //
+        this.xrTableCell37.Borders = ((DevExpress.XtraPrinting.BorderSide)((((DevExpress.XtraPrinting.BorderSide.Left | DevExpress.XtraPrinting.BorderSide.Top)
+        | DevExpress.XtraPrinting.BorderSide.Right)
+        | DevExpress.XtraPrinting.BorderSide.Bottom)));
+        this.xrTableCell37.CanGrow = false;
+        this.xrTableCell37.Name = "xrTableCell37";
+        this.xrTableCell37.StylePriority.UseBorders = false;
+        this.xrTableCell37.Text = "SXÐ";
+        this.xrTableCell37.Weight = 9.2181323593637785D;
+        //
         // xrTableCell36
         // 
         this.xrTableCell36.Borders = ((DevExpress.XtraPrinting.BorderSide)((((DevExpress.XtraPrinting.BorderSide.Left | DevExpress.XtraPrinting.BorderSide.Top)
@@ -1140,7 +1164,6 @@ public class KeTienDienReport : DevExpress.XtraReports.UI.XtraReport
         lblSh3.DataBindings.Add("Text", DataSource, "sh3", "{0:#,# ;(#,#);0}");
         lblSh4.DataBindings.Add("Text", DataSource, "sh4", "{0:#,# ;(#,#);0}");
         lblSh5.DataBindings.Add("Text", DataSource, "sh5", "{0:#,# ;(#,#);0}");
-        lblSh6.DataBindings.Add("Text", DataSource, "sh6", "{0:#,# ;(#,#);0}");
         lblNT.DataBindings.Add("Text", DataSource, "NT", "{0:#,# ;(#,#);0}");
         lblBV.DataBindings.Add("Text", DataSource, "BV", "{0:#,# ;(#,#);0}");
         lblKD.DataBindings.Add("Text", DataSource, "KD", "{0:#,# ;(#,#);0}");
@@ -1148,6 +1171,7 @@ public class KeTienDienReport : DevExpress.XtraReports.UI.XtraReport
         lblTH.DataBindings.Add("Text", DataSource, "TH", "{0:#,# ;(#,#);0}");
         lblHCSN.DataBindings.Add("Text", DataSource, "HCSN", "{0:#,# ;(#,#);0}");
         lblBN.DataBindings.Add("Text", DataSource, "BN", "{0:#,# ;(#,#);0}");
+        lblSXD.DataBindings.Add("Text", DataSource, "SXD", "{0:#,# ;(#,#);0}");
         lblSX.DataBindings.Add("Text", DataSource, "SX", "{0:#,# ;(#,#);0}");
     }
 }

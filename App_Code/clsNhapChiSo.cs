@@ -8,6 +8,8 @@ using System.Data.SqlClient;
 /// tuanbn.pto cls Nhập chỉ số điện năng
 public class clsNhapChiSo
 {
+    private static readonly DateTime BieuGiaMoiTuNgay = new DateTime(2026, 11, 1);
+
     clsConnect myCon = new clsConnect();
 
     public DataTable get_danh_sach_nhap_cs(string id_tramba, string ky)
@@ -42,6 +44,8 @@ public class clsNhapChiSo
             SqlDataAdapter myData = new SqlDataAdapter(cmd);
             DataSet dts = new DataSet();
             myConn.Open();
+			// Chèn thêm dòng này vào trước dòng myData.Fill(dts);
+			cmd.CommandTimeout = 500; 
             myData.Fill(dts);
             myData.Dispose();
             cmd.Parameters.Clear();
@@ -497,167 +501,107 @@ public class clsNhapChiSo
         return total;
     }
     //Tính tiền điện tăng giá
-    public Double tinh_tien_dien_adjusted(Double dntt, int sh, string id_bang_gia)
+    private void LaySoNgayApDung(DateTime tuNgay, DateTime denNgay, out int tongSoNgay, out int soNgayGiaCu, out int soNgayGiaMoi)
     {
+        tuNgay = tuNgay.Date;
+        denNgay = denNgay.Date;
+        if (denNgay < tuNgay)
+            throw new ArgumentException("Ngày kết thúc kỳ phải sau hoặc bằng ngày bắt đầu kỳ.");
 
+        tongSoNgay = (denNgay - tuNgay).Days + 1;
+        DateTime ngayCuoiGiaCu = BieuGiaMoiTuNgay.AddDays(-1);
+        soNgayGiaCu = 0;
+        if (tuNgay <= ngayCuoiGiaCu)
+        {
+            DateTime ngayCuoiApDungGiaCu = denNgay < ngayCuoiGiaCu ? denNgay : ngayCuoiGiaCu;
+            soNgayGiaCu = (ngayCuoiApDungGiaCu - tuNgay).Days + 1;
+        }
+        soNgayGiaMoi = tongSoNgay - soNgayGiaCu;
+    }
+
+    private Double[] TinhMucTheoDinhMucNgay(Double sanLuong, int soHo, int soNgayApDung, int tongSoNgay, params int[] dinhMucBac)
+    {
+        if (soHo <= 0 || tongSoNgay <= 0 || soNgayApDung < 0 || soNgayApDung > tongSoNgay)
+            throw new ArgumentOutOfRangeException("Thông tin số hộ hoặc số ngày tính giá không hợp lệ.");
+
+        Double[] muc = new Double[dinhMucBac.Length + 1];
+        Double sanLuongDaPhanBo = 0;
+        for (int i = 0; i < dinhMucBac.Length; i++)
+        {
+            Double dinhMuc = Math.Round((Double)dinhMucBac[i] * soHo * soNgayApDung / tongSoNgay, MidpointRounding.AwayFromZero);
+            muc[i] = Math.Min(Math.Max(0, sanLuong - sanLuongDaPhanBo), dinhMuc);
+            sanLuongDaPhanBo += muc[i];
+        }
+
+        muc[muc.Length - 1] = Math.Max(0, sanLuong - sanLuongDaPhanBo);
+        return muc;
+    }
+
+    private Double TinhSanLuongGiaCu(Double dienNangTieuThu, int soNgayGiaCu, int tongSoNgay)
+    {
+        return Math.Round(dienNangTieuThu * soNgayGiaCu / tongSoNgay, MidpointRounding.AwayFromZero);
+    }
+
+    public Double tinh_tien_dien_adjusted(Double dntt, int sh, string id_bang_gia, DateTime tuNgay, DateTime denNgay)
+    {
+        int tongSoNgay;
+        int soNgayGiaCu;
+        int soNgayGiaMoi;
+        LaySoNgayApDung(tuNgay, denNgay, out tongSoNgay, out soNgayGiaCu, out soNgayGiaMoi);
         Double total = 0;
         DataTable BangGia = lay_bang_gia(id_bang_gia);
         if (BangGia.Rows[0]["loai_bg"].ToString().Trim() == "MDK")
         {
-
-            // dongia = Convert.ToDouble(BangGia.Rows[0]["don_gia"].ToString());
-            // total = dntt * dongia;
-            total = tinh_tien_dien_MDK_adjusted(dntt, sh, id_bang_gia);
+            total = tinh_tien_dien_MDK_adjusted(dntt, id_bang_gia, soNgayGiaCu, tongSoNgay);
         }
         if (BangGia.Rows[0]["loai_bg"].ToString().Trim() == "BT")
         {
-            total = tinh_tien_dien_sh_adjusted(dntt, sh, id_bang_gia);
-
+            total = tinh_tien_dien_sh_adjusted(dntt, sh, id_bang_gia, soNgayGiaCu, soNgayGiaMoi, tongSoNgay);
         }
         if (BangGia.Rows[0]["loai_bg"].ToString().Trim() == "HH")
         {
-            total = tinh_tien_dien_HH_adjusted(dntt, sh, id_bang_gia);
+            total = tinh_tien_dien_HH_adjusted(dntt, sh, id_bang_gia, soNgayGiaCu, soNgayGiaMoi, tongSoNgay);
         }
-        //Làm tròn
         total = Math.Round(total, 0, MidpointRounding.AwayFromZero);
         return total;
     }
-    // Tính tiền điện sinh hoạt điều chỉnh giá
-    public Double tinh_tien_dien_sh_adjusted(Double dntt, int sh, string id_bang_gia)
+
+    public Double tinh_tien_dien_sh_adjusted(Double dntt, int sh, string id_bang_gia, int soNgayGiaCu, int soNgayGiaMoi, int tongSoNgay)
     {
         Double total_old = 0;
         Double total_new = 0;
-
-        Double dntt_old = Math.Round(15 * dntt / 30, MidpointRounding.AwayFromZero);
+        Double dntt_old = TinhSanLuongGiaCu(dntt, soNgayGiaCu, tongSoNgay);
         Double dntt_new = dntt - dntt_old;
-
         DataTable BangGiaCT = lay_bang_gia_chi_tiet(id_bang_gia);
+        if (BangGiaCT.Rows.Count < 6)
+            throw new InvalidOperationException("Biểu giá sinh hoạt cần đủ 6 dòng đơn giá để tính giá cũ.");
 
-
-        Double[] muc_old = tinh_cs_6_muc_adjusted_old(dntt_old, sh);
-        Double[] muc_new = tinh_cs_6_muc_adjusted_new(dntt_new, sh);
+        Double[] muc_old = TinhMucTheoDinhMucNgay(dntt_old, sh, soNgayGiaCu, tongSoNgay, 50, 50, 100, 100, 100);
+        Double[] muc_new = TinhMucTheoDinhMucNgay(dntt_new, sh, soNgayGiaMoi, tongSoNgay, 100, 100, 200, 300);
 
         for (int j = 0; j < muc_old.Length; j++)
         {
-            total_old = total_old + (muc_old[j] * Convert.ToDouble(BangGiaCT.Rows[j]["gia_ko_vat_cu"].ToString()));
+            if (muc_old[j] > 0)
+                total_old += muc_old[j] * Convert.ToDouble(BangGiaCT.Rows[j]["gia_ko_vat_cu"].ToString());
         }
 
         for (int j = 0; j < muc_new.Length; j++)
         {
-            total_new = total_new + (muc_new[j] * Convert.ToDouble(BangGiaCT.Rows[j]["gia_ko_vat"].ToString()));
+            if (muc_new[j] > 0)
+                total_new += muc_new[j] * Convert.ToDouble(BangGiaCT.Rows[j]["gia_ko_vat"].ToString());
         }
 
         return total_old + total_new;
     }
 
-    //Tính mức theo giá cũ
-    public Double[] tinh_cs_6_muc_adjusted_old(Double sanluong, int sh)
-    {
-        Double[] muc = new Double[] { };
-        if (sanluong > (200 * sh))
-        {
-            Double bac6 = sanluong - (200 * sh);
-            muc = new Double[] { 25 * sh, 25 * sh, 50 * sh, 50 * sh, 50 * sh, bac6 };
-
-        }
-        else
-        {
-            if (sanluong > (150 * sh))
-            {
-                Double bac5 = sanluong - (150 * sh);
-                muc = new Double[] { 25 * sh, 25 * sh, 50 * sh, 50 * sh, bac5 };
-            }
-            else
-            {
-                if (sanluong > (100 * sh))
-                {
-                    Double bac4 = sanluong - (100 * sh);
-                    muc = new Double[] { 25 * sh, 25 * sh, 50 * sh, bac4 };
-                }
-                else
-                {
-                    if (sanluong > (50 * sh))
-                    {
-                        Double bac3 = sanluong - (50 * sh);
-                        muc = new Double[] { (25 * sh), (25 * sh), bac3 };
-                    }
-                    else
-                    {
-                        if (sanluong > (25 * sh))
-                        {
-                            Double bac2 = sanluong - (25 * sh);
-                            muc = new Double[] { (25 * sh), bac2 };
-                        }
-                        else
-                        {
-                            Double bac1 = sanluong - 0;
-                            muc = new Double[] { bac1 };
-                        }
-                    }
-                }
-            }
-        }
-        return muc;
-    }
-
-    //Tính mức theo giá mới
-    public Double[] tinh_cs_6_muc_adjusted_new(Double sanluong, int sh)
-    {
-        Double[] muc = new Double[] { };
-        if (sanluong > (200 * sh))
-        {
-            Double bac6 = sanluong - (200 * sh);
-            muc = new Double[] { 25 * sh, 25 * sh, 50 * sh, 50 * sh, 50 * sh, bac6 };
-
-        }
-        else
-        {
-            if (sanluong > (150 * sh))
-            {
-                Double bac5 = sanluong - (150 * sh);
-                muc = new Double[] { 25 * sh, 25 * sh, 50 * sh, 50 * sh, bac5 };
-            }
-            else
-            {
-                if (sanluong > (100 * sh))
-                {
-                    Double bac4 = sanluong - (100 * sh);
-                    muc = new Double[] { 25 * sh, 25 * sh, 50 * sh, bac4 };
-                }
-                else
-                {
-                    if (sanluong > (50 * sh))
-                    {
-                        Double bac3 = sanluong - (50 * sh);
-                        muc = new Double[] { (25 * sh), (25 * sh), bac3 };
-                    }
-                    else
-                    {
-                        if (sanluong > (25 * sh))
-                        {
-                            Double bac2 = sanluong - (25 * sh);
-                            muc = new Double[] { (25 * sh), bac2 };
-                        }
-                        else
-                        {
-                            Double bac1 = sanluong - 0;
-                            muc = new Double[] { bac1 };
-                        }
-                    }
-                }
-            }
-        }
-        return muc;
-    }
-    //Tính tiền điện MDK tăng giá
-    public Double tinh_tien_dien_MDK_adjusted(Double dntt, int sh, string id_bang_gia)
+    public Double tinh_tien_dien_MDK_adjusted(Double dntt, string id_bang_gia, int soNgayGiaCu, int tongSoNgay)
     {
         Double dongia = 0;
         Double dongia_cu = 0;
         Double total = 0;
         DataTable BangGia = lay_bang_gia(id_bang_gia);
 
-        Double dntt_old = Math.Round(15 * dntt / 30, MidpointRounding.AwayFromZero);
+        Double dntt_old = TinhSanLuongGiaCu(dntt, soNgayGiaCu, tongSoNgay);
         Double dntt_new = dntt - dntt_old;
 
         dongia = Convert.ToDouble(BangGia.Rows[0]["don_gia"].ToString());
@@ -669,7 +613,7 @@ public class clsNhapChiSo
     }
 
     //Tính tiền điện hỗn hợp tăng giá
-    public Double tinh_tien_dien_HH_adjusted(Double dntt, int sh, string id_bang_gia)
+    public Double tinh_tien_dien_HH_adjusted(Double dntt, int sh, string id_bang_gia, int soNgayGiaCu, int soNgayGiaMoi, int tongSoNgay)
     {
         Double total = 0;
         Double dn = 0;
@@ -689,14 +633,14 @@ public class clsNhapChiSo
                     dn = dntt * tyle / 100;
                     dn = Math.Round(dn, 0, MidpointRounding.AwayFromZero);
                     sumDN = sumDN + dn;
-                    total = total + tinh_tien_dien_MDK_adjusted(dn, sh, BangGiaHH.Rows[i]["id_bang_gia_ty_le"].ToString().Trim());
+                    total += tinh_tien_dien_MDK_adjusted(dn, BangGiaHH.Rows[i]["id_bang_gia_ty_le"].ToString().Trim(), soNgayGiaCu, tongSoNgay);
                 }
                 if (dtbtemp.Rows[0]["loai_bg"].ToString().Trim() == "BT")
                 {
                     dn = dntt * tyle / 100;
                     dn = Math.Round(dn, 0, MidpointRounding.AwayFromZero);
                     sumDN = sumDN + dn;
-                    total = total + tinh_tien_dien_sh_adjusted(dn, sh, BangGiaHH.Rows[i]["id_bang_gia_ty_le"].ToString().Trim());
+                    total += tinh_tien_dien_sh_adjusted(dn, sh, BangGiaHH.Rows[i]["id_bang_gia_ty_le"].ToString().Trim(), soNgayGiaCu, soNgayGiaMoi, tongSoNgay);
                 }
             }
             else
@@ -704,12 +648,12 @@ public class clsNhapChiSo
                 if (dtbtemp.Rows[0]["loai_bg"].ToString().Trim() == "MDK")
                 {
                     dn = dntt - sumDN;
-                    total = total + tinh_tien_dien_MDK_adjusted(dn, sh, BangGiaHH.Rows[i]["id_bang_gia_ty_le"].ToString().Trim());
+                    total += tinh_tien_dien_MDK_adjusted(dn, BangGiaHH.Rows[i]["id_bang_gia_ty_le"].ToString().Trim(), soNgayGiaCu, tongSoNgay);
                 }
                 if (dtbtemp.Rows[0]["loai_bg"].ToString().Trim() == "BT")
                 {
                     dn = dntt - sumDN;
-                    total = total + tinh_tien_dien_sh_adjusted(dn, sh, BangGiaHH.Rows[i]["id_bang_gia_ty_le"].ToString().Trim());
+                    total += tinh_tien_dien_sh_adjusted(dn, sh, BangGiaHH.Rows[i]["id_bang_gia_ty_le"].ToString().Trim(), soNgayGiaCu, soNgayGiaMoi, tongSoNgay);
                 }
             }
 
@@ -753,7 +697,7 @@ public class clsNhapChiSo
     public DataTable lay_bang_gia_chi_tiet(string id_bang_gia)
     {
         SqlConnection myConn = null;
-        string sql = "select * from bang_gia_dien_chi_tiet where id_bang_gia=" + id_bang_gia;
+        string sql = "select * from bang_gia_dien_chi_tiet where id_bang_gia=" + id_bang_gia + " order by tu_so, id";
         try
         {
             clsConnect cnstr = new clsConnect();
@@ -1354,27 +1298,31 @@ public class clsNhapChiSo
     }
     //Insert hoa_don_chi_tiet điện tăng giá
 
-    public int them_moi_hoa_don_chi_tiet_adjusted(Int64 id_hd, Double dntt, int sh, string id_bang_gia)
+    public int them_moi_hoa_don_chi_tiet_adjusted(Int64 id_hd, Double dntt, int sh, string id_bang_gia, DateTime tuNgay, DateTime denNgay)
     {
+        int tongSoNgay;
+        int soNgayGiaCu;
+        int soNgayGiaMoi;
+        LaySoNgayApDung(tuNgay, denNgay, out tongSoNgay, out soNgayGiaCu, out soNgayGiaMoi);
         int recordsAffected = 0;
         DataTable BangGia = lay_bang_gia(id_bang_gia);
         if (BangGia.Rows[0]["loai_bg"].ToString().Trim() == "MDK")
         {
-            recordsAffected = them_moi_hoa_don_chi_tiet_mdk_adjusted(id_hd, dntt, sh, id_bang_gia);
+            recordsAffected = them_moi_hoa_don_chi_tiet_mdk_adjusted(id_hd, dntt, id_bang_gia, soNgayGiaCu, tongSoNgay);
 
         }
         if (BangGia.Rows[0]["loai_bg"].ToString().Trim() == "BT")
         {
-            recordsAffected = them_moi_hoa_don_chi_tiet_sh_adjusted(id_hd, dntt, sh, id_bang_gia);
+            recordsAffected = them_moi_hoa_don_chi_tiet_sh_adjusted(id_hd, dntt, sh, id_bang_gia, soNgayGiaCu, soNgayGiaMoi, tongSoNgay);
         }
         if (BangGia.Rows[0]["loai_bg"].ToString().Trim() == "HH")
         {
-            recordsAffected = them_moi_hoa_don_chi_tiet_hh_adjusted(id_hd, dntt, sh, id_bang_gia);
+            recordsAffected = them_moi_hoa_don_chi_tiet_hh_adjusted(id_hd, dntt, sh, id_bang_gia, soNgayGiaCu, soNgayGiaMoi, tongSoNgay);
         }
         return recordsAffected;
 
     }
-    public int them_moi_hoa_don_chi_tiet_mdk_adjusted(Int64 id_hd, Double dntt, int sh, string id_bang_gia)
+    public int them_moi_hoa_don_chi_tiet_mdk_adjusted(Int64 id_hd, Double dntt, string id_bang_gia, int soNgayGiaCu, int tongSoNgay)
     {
         clsConnect cnstr = new clsConnect();
         SqlConnection myConn = cnstr.ConnectSQL();
@@ -1385,7 +1333,7 @@ public class clsNhapChiSo
         Double total = 0;
         string diengiai = "";
 
-        Double dntt_old = Math.Round(15 * dntt / 30, MidpointRounding.AwayFromZero);
+        Double dntt_old = TinhSanLuongGiaCu(dntt, soNgayGiaCu, tongSoNgay);
         Double dntt_new = dntt - dntt_old;
 
         int recordsAffected = 0;
@@ -1396,27 +1344,30 @@ public class clsNhapChiSo
             cmd.Parameters.Clear();
             DataTable BangGia = lay_bang_gia(id_bang_gia);
 
-            //Giá cũ
-            diengiai = BangGia.Rows[0]["ten_bang_gia"].ToString() + " giá cũ";
-            dongia = Convert.ToDouble(BangGia.Rows[0]["don_gia_cu"].ToString());
-            total = dntt_old * dongia;
-            sql = "insert into hoa_don_chi_tiet(id_hoa_don,dong,dien_giai,so_luong,don_gia,thanh_tien,ngay_nhap,id_doanh_nghiep)";
-            sql = sql + " values(" + id_hd + ",1,N'" + diengiai + "'," + dntt_old + ",'" + dongia + "', '" + total + "', CONVERT( Datetime, GETDATE() ,103)," + id_doanh_nghiep + ")";
+            int line = 1;
+            if (soNgayGiaCu > 0)
+            {
+                diengiai = BangGia.Rows[0]["ten_bang_gia"].ToString() + " giá cũ";
+                dongia = Convert.ToDouble(BangGia.Rows[0]["don_gia_cu"].ToString());
+                total = dntt_old * dongia;
+                sql = "insert into hoa_don_chi_tiet(id_hoa_don,dong,dien_giai,so_luong,don_gia,thanh_tien,ngay_nhap,id_doanh_nghiep)";
+                sql = sql + " values(" + id_hd + "," + line++ + ",N'" + diengiai + "'," + dntt_old + ",'" + dongia + "', '" + total + "', CONVERT( Datetime, GETDATE() ,103)," + id_doanh_nghiep + ")";
+                cmd.CommandText = sql;
+                recordsAffected = cmd.ExecuteNonQuery();
+                cmd.Parameters.Clear();
+            }
 
-            cmd.CommandText = sql;
-            recordsAffected = cmd.ExecuteNonQuery();
-            cmd.Parameters.Clear();
-
-            //Giá mới
-            diengiai = BangGia.Rows[0]["ten_bang_gia"].ToString() + " giá mới"; ;
-            dongia = Convert.ToDouble(BangGia.Rows[0]["don_gia"].ToString());
-            total = dntt_new * dongia;
-            sql = "insert into hoa_don_chi_tiet(id_hoa_don,dong,dien_giai,so_luong,don_gia,thanh_tien,ngay_nhap,id_doanh_nghiep)";
-            sql = sql + " values(" + id_hd + ",2,N'" + diengiai + "'," + dntt_new + ",'" + dongia + "', '" + total + "', CONVERT( Datetime, GETDATE() ,103)," + id_doanh_nghiep + ")";
-
-            cmd.CommandText = sql;
-            recordsAffected = cmd.ExecuteNonQuery();
-            cmd.Parameters.Clear();
+            if (soNgayGiaCu < tongSoNgay)
+            {
+                diengiai = BangGia.Rows[0]["ten_bang_gia"].ToString() + " giá mới";
+                dongia = Convert.ToDouble(BangGia.Rows[0]["don_gia"].ToString());
+                total = dntt_new * dongia;
+                sql = "insert into hoa_don_chi_tiet(id_hoa_don,dong,dien_giai,so_luong,don_gia,thanh_tien,ngay_nhap,id_doanh_nghiep)";
+                sql = sql + " values(" + id_hd + "," + line + ",N'" + diengiai + "'," + dntt_new + ",'" + dongia + "', '" + total + "', CONVERT( Datetime, GETDATE() ,103)," + id_doanh_nghiep + ")";
+                cmd.CommandText = sql;
+                recordsAffected = cmd.ExecuteNonQuery();
+                cmd.Parameters.Clear();
+            }
 
 
         }
@@ -1433,7 +1384,7 @@ public class clsNhapChiSo
         }
         return recordsAffected;
     }
-    public int them_moi_hoa_don_chi_tiet_sh_adjusted(Int64 id_hd, Double dntt, int sh, string id_bang_gia)
+    public int them_moi_hoa_don_chi_tiet_sh_adjusted(Int64 id_hd, Double dntt, int sh, string id_bang_gia, int soNgayGiaCu, int soNgayGiaMoi, int tongSoNgay)
     {
         clsConnect cnstr = new clsConnect();
         SqlConnection myConn = cnstr.ConnectSQL();
@@ -1445,7 +1396,7 @@ public class clsNhapChiSo
         string diengiai = "";
         int recordsAffected = 0;
 
-        Double dntt_old = Math.Round(15 * dntt / 30, MidpointRounding.AwayFromZero);
+        Double dntt_old = TinhSanLuongGiaCu(dntt, soNgayGiaCu, tongSoNgay);
         Double dntt_new = dntt - dntt_old;
 
         DataTable BangGia = lay_bang_gia_chi_tiet(id_bang_gia);
@@ -1454,36 +1405,47 @@ public class clsNhapChiSo
             myConn.Open();
             cmd.Connection = myConn;
             cmd.Parameters.Clear();
-            Double[] muc_old = tinh_cs_6_muc_adjusted_old(dntt_old, sh);
-            Double[] muc_new = tinh_cs_6_muc_adjusted_new(dntt_new, sh);
+            if (BangGia.Rows.Count < 6)
+                throw new InvalidOperationException("Biểu giá sinh hoạt cần đủ 6 dòng đơn giá để lập chi tiết hóa đơn.");
 
-            Double[] dongiamuc = new Double[] { };
-            int j = 0;
-            for (j = 0; j < muc_old.Length; j++)
+            Double[] muc_old = TinhMucTheoDinhMucNgay(dntt_old, sh, soNgayGiaCu, tongSoNgay, 50, 50, 100, 100, 100);
+            Double[] muc_new = TinhMucTheoDinhMucNgay(dntt_new, sh, soNgayGiaMoi, tongSoNgay, 100, 100, 200, 300);
+
+            int line = 1;
+            if (soNgayGiaCu > 0)
             {
-                diengiai = BangGia.Rows[j]["muc_thu"].ToString();
-                dongia = Convert.ToDouble(BangGia.Rows[j]["gia_ko_vat_cu"].ToString());
-                total = muc_old[j] * dongia;
-                sql = "insert into hoa_don_chi_tiet(id_hoa_don,dong,dien_giai,so_luong,don_gia,thanh_tien,ngay_nhap,id_doanh_nghiep)";
-                sql = sql + " values(" + id_hd + "," + (j + 1) + ",N'" + diengiai + "','" + muc_old[j] + "','" + dongia + "', '" + total + "', CONVERT( Datetime, GETDATE() ,103)," + id_doanh_nghiep + ")";
-                cmd.CommandText = sql;
-                recordsAffected = cmd.ExecuteNonQuery();
-                cmd.Parameters.Clear();
+                for (int j = 0; j < muc_old.Length; j++)
+                {
+                    if (muc_old[j] <= 0)
+                        continue;
+
+                    diengiai = BangGia.Rows[j]["muc_thu"].ToString();
+                    dongia = Convert.ToDouble(BangGia.Rows[j]["gia_ko_vat_cu"].ToString());
+                    total = muc_old[j] * dongia;
+                    sql = "insert into hoa_don_chi_tiet(id_hoa_don,dong,dien_giai,so_luong,don_gia,thanh_tien,ngay_nhap,id_doanh_nghiep)";
+                    sql = sql + " values(" + id_hd + "," + line++ + ",N'" + diengiai + "','" + muc_old[j] + "','" + dongia + "', '" + total + "', CONVERT( Datetime, GETDATE() ,103)," + id_doanh_nghiep + ")";
+                    cmd.CommandText = sql;
+                    recordsAffected = cmd.ExecuteNonQuery();
+                    cmd.Parameters.Clear();
+                }
             }
 
-            //Giá mới
-            int k = muc_old.Length;
-            j = 0;
-            for (j = 0; j < muc_new.Length; j++)
+            if (soNgayGiaMoi > 0)
             {
-                diengiai = BangGia.Rows[j]["muc_thu"].ToString();
-                dongia = Convert.ToDouble(BangGia.Rows[j]["gia_ko_vat"].ToString());
-                total = muc_new[j] * dongia;
-                sql = "insert into hoa_don_chi_tiet(id_hoa_don,dong,dien_giai,so_luong,don_gia,thanh_tien,ngay_nhap,id_doanh_nghiep)";
-                sql = sql + " values(" + id_hd + "," + (j + k + 1) + ",N'" + diengiai + "','" + muc_new[j] + "','" + dongia + "', '" + total + "', CONVERT( Datetime, GETDATE() ,103)," + id_doanh_nghiep + ")";
-                cmd.CommandText = sql;
-                recordsAffected = cmd.ExecuteNonQuery();
-                cmd.Parameters.Clear();
+                for (int j = 0; j < muc_new.Length; j++)
+                {
+                    if (muc_new[j] <= 0)
+                        continue;
+
+                    diengiai = BangGia.Rows[j]["muc_thu"].ToString();
+                    dongia = Convert.ToDouble(BangGia.Rows[j]["gia_ko_vat"].ToString());
+                    total = muc_new[j] * dongia;
+                    sql = "insert into hoa_don_chi_tiet(id_hoa_don,dong,dien_giai,so_luong,don_gia,thanh_tien,ngay_nhap,id_doanh_nghiep)";
+                    sql = sql + " values(" + id_hd + "," + line++ + ",N'" + diengiai + "','" + muc_new[j] + "','" + dongia + "', '" + total + "', CONVERT( Datetime, GETDATE() ,103)," + id_doanh_nghiep + ")";
+                    cmd.CommandText = sql;
+                    recordsAffected = cmd.ExecuteNonQuery();
+                    cmd.Parameters.Clear();
+                }
             }
         }
         catch (Exception ex)
@@ -1500,7 +1462,7 @@ public class clsNhapChiSo
         return recordsAffected;
     }
 
-    public int them_moi_hoa_don_chi_tiet_hh_adjusted(Int64 id_hd, Double dntt, int sh, string id_bang_gia)
+    public int them_moi_hoa_don_chi_tiet_hh_adjusted(Int64 id_hd, Double dntt, int sh, string id_bang_gia, int soNgayGiaCu, int soNgayGiaMoi, int tongSoNgay)
     {
         Double dn = 0;
         Double sumDN = 0;
@@ -1508,7 +1470,7 @@ public class clsNhapChiSo
         int i = 0;
         int recordsAffected = 0;
 
-        Double dntt_old = Math.Round(15 * dntt / 30, MidpointRounding.AwayFromZero);
+        Double dntt_old = TinhSanLuongGiaCu(dntt, soNgayGiaCu, tongSoNgay);
         Double dntt_new = dntt - dntt_old;
 
         for (i = 0; i < BangGiaHH.Rows.Count; i++)
@@ -1521,14 +1483,14 @@ public class clsNhapChiSo
                 {
                     dn = dntt * tyle / 100;
                     dn = Math.Round(dn, 0, MidpointRounding.AwayFromZero);
-                    recordsAffected = them_moi_hoa_don_chi_tiet_mdk_adjusted(id_hd, dn, sh, BangGiaHH.Rows[i]["id_bang_gia_ty_le"].ToString().Trim());
+                    recordsAffected = them_moi_hoa_don_chi_tiet_mdk_adjusted(id_hd, dn, BangGiaHH.Rows[i]["id_bang_gia_ty_le"].ToString().Trim(), soNgayGiaCu, tongSoNgay);
                     sumDN = sumDN + dn;
                 }
                 if (dtbtemp.Rows[0]["loai_bg"].ToString().Trim() == "BT")
                 {
                     dn = dntt * tyle / 100;
                     dn = Math.Round(dn, 0, MidpointRounding.AwayFromZero);
-                    recordsAffected = them_moi_hoa_don_chi_tiet_sh_adjusted(id_hd, dn, sh, BangGiaHH.Rows[i]["id_bang_gia_ty_le"].ToString().Trim());
+                    recordsAffected = them_moi_hoa_don_chi_tiet_sh_adjusted(id_hd, dn, sh, BangGiaHH.Rows[i]["id_bang_gia_ty_le"].ToString().Trim(), soNgayGiaCu, soNgayGiaMoi, tongSoNgay);
                     sumDN = sumDN + dn;
                 }
             }
@@ -1537,13 +1499,13 @@ public class clsNhapChiSo
                 if (dtbtemp.Rows[0]["loai_bg"].ToString().Trim() == "MDK")
                 {
                     dn = dntt - sumDN;
-                    recordsAffected = them_moi_hoa_don_chi_tiet_mdk_adjusted(id_hd, dn, sh, BangGiaHH.Rows[i]["id_bang_gia_ty_le"].ToString().Trim());
+                    recordsAffected = them_moi_hoa_don_chi_tiet_mdk_adjusted(id_hd, dn, BangGiaHH.Rows[i]["id_bang_gia_ty_le"].ToString().Trim(), soNgayGiaCu, tongSoNgay);
                     //sumDN = sumDN + dn;
                 }
                 if (dtbtemp.Rows[0]["loai_bg"].ToString().Trim() == "BT")
                 {
                     dn = dntt - sumDN;
-                    recordsAffected = them_moi_hoa_don_chi_tiet_sh_adjusted(id_hd, dn, sh, BangGiaHH.Rows[i]["id_bang_gia_ty_le"].ToString().Trim());
+                    recordsAffected = them_moi_hoa_don_chi_tiet_sh_adjusted(id_hd, dn, sh, BangGiaHH.Rows[i]["id_bang_gia_ty_le"].ToString().Trim(), soNgayGiaCu, soNgayGiaMoi, tongSoNgay);
                     //sumDN = sumDN + dn;
                 }
 

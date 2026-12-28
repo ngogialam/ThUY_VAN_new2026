@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Web;
 using System.Data.SqlClient;
 using System.Data;
@@ -91,7 +92,7 @@ public class clsKhachHang
     }
 
     //them moi khach hang
-    public int them_moi_bang_gia_dien(string ten_bang_gia, string ten_viet_tat, double don_gia, double tien_thue_vat, double phan_tram_thue, double gia_ban, int kich_hoat)
+    public int them_moi_khach_hang(string ten_bang_gia, string ten_viet_tat, double don_gia, double tien_thue_vat, double phan_tram_thue, double gia_ban, int kich_hoat)
     {
         int recordsAffected = 0;
         clsConnect cnstr = new clsConnect();
@@ -161,7 +162,7 @@ public class clsKhachHang
             myConn = cnstr.ConnectSQL();
             SqlCommand cmd = new SqlCommand();
             cmd.Connection = myConn;
-            cmd.CommandText = "select a.*, b.ten_bang_gia, c.ten_bang_gia as ten_bang_gia_ty_le from bang_gia_dien_chi_tiet as a left join bang_gia_dien as c on a.id_bang_gia_ty_le = c.id_bang_gia inner join bang_gia_dien as b on a.id_bang_gia = b.id_bang_gia";
+            cmd.CommandText = "select a.*, b.ten_bang_gia, c.ten_bang_gia as ten_bang_gia_ty_le from bang_gia_dien_chi_tiet as a left join bang_gia_dien as c on a.id_bang_gia_ty_le = c.id_bang_gia inner join bang_gia_dien as b on a.id_bang_gia = b.id_bang_gia order by a.id_bang_gia, a.tu_so, a.id";
             cmd.CommandType = CommandType.Text;
             SqlDataAdapter myData = new SqlDataAdapter(cmd);
             DataSet dts = new DataSet();
@@ -214,7 +215,7 @@ public class clsKhachHang
         return recordsAffected;
     }
 
-    public int them_moi_gia_dien_chi_tiet(int id_bang_gia, double tu_so, double den_so, double gia_khong_vat, string muc_thu, double phan_tram_thue, int id_bang_gia_ty_le, double ty_le, string mo_ta)
+    public int them_moi_gia_dien_chi_tiet(int id_bang_gia, double tu_so, double den_so, double gia_khong_vat, string muc_thu, double dongiacu, int id_bang_gia_ty_le, double ty_le, string mo_ta)
     {
         int recordsAffected = 0;
         clsConnect cnstr = new clsConnect();
@@ -223,7 +224,7 @@ public class clsKhachHang
         try
         {
             cmd.Connection = myConn;
-            cmd.CommandText = string.Format("insert into bang_gia_dien_chi_tiet (id_bang_gia, tu_so, den_so, gia_ko_vat, mo_ta, muc_thu, phan_tram_thue, id_bang_gia_ty_le, ty_le) values({0}, {1}, {2}, {3}, N'{4}', N'{5}', {6}, {7}, {8})", id_bang_gia, tu_so, den_so, gia_khong_vat, mo_ta, muc_thu, phan_tram_thue, id_bang_gia_ty_le, ty_le);
+            cmd.CommandText = string.Format(CultureInfo.InvariantCulture, "insert into bang_gia_dien_chi_tiet (id_bang_gia, tu_so, den_so, gia_ko_vat, gia_ko_vat_cu, mo_ta, muc_thu, phan_tram_thue, id_bang_gia_ty_le, ty_le) values({0}, {1}, {2}, {3}, {4}, N'{5}', N'{6}', 0, {7}, {8})", id_bang_gia, tu_so, den_so, gia_khong_vat, dongiacu, mo_ta, muc_thu, id_bang_gia_ty_le, ty_le);
             cmd.CommandType = CommandType.Text;
             myConn.Open();
             recordsAffected = cmd.ExecuteNonQuery();
@@ -279,7 +280,7 @@ public class clsKhachHang
         try
         {
             cmd.Connection = myConn;
-            cmd.CommandText = string.Format("update bang_gia_dien_chi_tiet set tu_so = {1}, den_so = {2}, gia_ko_vat = {3}, mo_ta = N'{4}', muc_thu = N'{5}', gia_ko_vat_cu = {6}, id_bang_gia_ty_le = {7}, ty_le = {8} where id = {0}", id, tu_so, den_so, gia_khong_vat, mo_ta, muc_thu, dongiacu, id_bang_gia_ty_le, ty_le);
+            cmd.CommandText = string.Format(CultureInfo.InvariantCulture, "update bang_gia_dien_chi_tiet set tu_so = {1}, den_so = {2}, gia_ko_vat = {3}, mo_ta = N'{4}', muc_thu = N'{5}', gia_ko_vat_cu = {6}, id_bang_gia_ty_le = {7}, ty_le = {8} where id = {0}", id, tu_so, den_so, gia_khong_vat, mo_ta, muc_thu, dongiacu, id_bang_gia_ty_le, ty_le);
             cmd.CommandType = CommandType.Text;
             myConn.Open();
             int recordsAffected = cmd.ExecuteNonQuery();
@@ -1263,7 +1264,7 @@ public class clsKhachHang
         }
     }
 
-    public void cap_nhat_khach_hang(string ma_kh, string ten_kh, int id_bang_gia, string dia_chi,string email, int id_khu, string id_tram_bien_ap, int so_ho, float he_so_ti, string dien_thoai, string mst_kh, string cot_dien_so, int sl_dong_ho, string ma_cong_to, int trang_thai, int thu_tu, int id_phuong_xa, int id_huyen, int sms)
+    public void cap_nhat_khach_hang(string ma_kh, string ten_kh, int id_bang_gia, string dia_chi,string email, int id_khu, string id_tram_bien_ap, int so_ho, float he_so_ti, string dien_thoai, string mst_kh, string cot_dien_so, int sl_dong_ho, string ma_cong_to, int trang_thai, int thu_tu, int id_phuong_xa, int id_huyen, int sms, string cccd, string ma_qhns)
     {
         clsConnect cnstr = new clsConnect();
         SqlConnection myConn = cnstr.ConnectSQL();
@@ -1272,7 +1273,7 @@ public class clsKhachHang
         try
         {
             cmd.Connection = myConn;
-            cmd.CommandText = "update khach_hang set ten_kh=N'" + ten_kh + "',dia_chi=N'" + dia_chi + "',email=N'" + email + "',id_bang_gia='" + id_bang_gia + "',id_khu=" + id_khu + ",id_tram_bien_ap='" + id_tram_bien_ap + "',so_ho=" + so_ho + ",he_so_ti=" + he_so_ti + ",dien_thoai='" + dien_thoai + "',mst_kh='" + mst_kh + "',cot_dien_so='" + cot_dien_so + "',sl_dong_ho=" + sl_dong_ho + ",ma_cong_to='" + ma_cong_to + "',trang_thai=" + trang_thai + ",thu_tu=" + thu_tu + ",id_phuong_xa=" + id_phuong_xa + ", id_huyen=" + id_huyen + ", sms=" + sms + " where ma_kh='" + ma_kh + "' ";
+            cmd.CommandText = "update khach_hang set ten_kh=N'" + ten_kh + "',dia_chi=N'" + dia_chi + "',email=N'" + email + "',id_bang_gia='" + id_bang_gia + "',id_khu=" + id_khu + ",id_tram_bien_ap='" + id_tram_bien_ap + "',so_ho=" + so_ho + ",he_so_ti=" + he_so_ti + ",dien_thoai='" + dien_thoai + "',mst_kh='" + mst_kh + "',cot_dien_so='" + cot_dien_so + "',sl_dong_ho=" + sl_dong_ho + ",ma_cong_to='" + ma_cong_to + "',trang_thai=" + trang_thai + ",thu_tu=" + thu_tu + ",id_phuong_xa=" + id_phuong_xa + ", id_huyen=" + id_huyen + ", sms=" + sms + ", cccd='" + cccd + "', ma_qhns='" + ma_qhns + "' where ma_kh='" + ma_kh + "' ";
             cmd.CommandType = CommandType.Text;
             myConn.Open();
             int recordsAffected = cmd.ExecuteNonQuery();
@@ -1443,16 +1444,6 @@ public class clsKhachHang
             cmd.Connection.Close();
             myConn.Close();
         }
-    }
-
-    public void sua_ma_khach_hang(string ma_kh_cu, string ma_kh_moi)
-    {
-        clsConnect cnstr = new clsConnect();
-        string sqlUpdateKh = string.Format("update khach_hang set ma_kh = '{0}',ma_kh_cu = '{1}' where ma_kh = '{1}'", ma_kh_moi, ma_kh_cu);
-        string sqlUpdateDmCongTo = string.Format("update dm_cong_to set ma_kh = '{0}' where ma_kh = '{1}'", ma_kh_moi, ma_kh_cu);
-
-        cnstr.InsertUpdateDataTable(sqlUpdateKh);
-        cnstr.InsertUpdateDataTable(sqlUpdateDmCongTo);
     }
 
 }

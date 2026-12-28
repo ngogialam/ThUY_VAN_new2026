@@ -102,6 +102,7 @@ public partial class BangKeTienDien : System.Web.UI.Page
         tbxView.Columns.Add("HCSN", typeof(Double));
         tbxView.Columns.Add("BN", typeof(Double));
         tbxView.Columns.Add("SX", typeof(Double));
+        tbxView.Columns.Add("SXD", typeof(Double));
         dr = tbxView.NewRow();
 
         double sh1 = 0;
@@ -117,6 +118,7 @@ public partial class BangKeTienDien : System.Web.UI.Page
         double BN = 0;
         double HCSN = 0;
         double TH = 0;
+        double SXD = 0;
         double SX = 0;
         double HH = 0;
 
@@ -156,7 +158,7 @@ public partial class BangKeTienDien : System.Web.UI.Page
                 if (tbx.Rows[i]["ten_viet_tat"].ToString() == "SH")
                 {
                     string[] muc = new string[] { };
-                    muc = cslBC.TINH_BAC_DIEN_SH(double.Parse(tbx.Rows[i]["dien_nang_tt"].ToString()), int.Parse(tbx.Rows[i]["so_ho"].ToString()));
+                    muc = cslBC.TINH_BAC_DIEN_SH_5(double.Parse(tbx.Rows[i]["dien_nang_tt"].ToString()), int.Parse(tbx.Rows[i]["so_ho"].ToString()));
                     newRowTong[10] = muc[0];
                     sh1 = sh1 + double.Parse(muc[0]);
                     newRowTong[11] = muc[1];
@@ -273,7 +275,7 @@ public partial class BangKeTienDien : System.Web.UI.Page
                         BN = BN + double.Parse(tbx.Rows[i]["dien_nang_tt"].ToString());
                         //newRowTong[23] = "";
                     }
-                    else if (tbx.Rows[i]["ten_viet_tat"].ToString() == "SX")
+                    else if (tbx.Rows[i]["ten_viet_tat"].ToString().Trim() == "SX")
                     {
                         //newRowTong[16] = "";
                         //newRowTong[17] = "";
@@ -284,6 +286,11 @@ public partial class BangKeTienDien : System.Web.UI.Page
                         //newRowTong[22] = "";
                         newRowTong[23] = double.Parse(tbx.Rows[i]["dien_nang_tt"].ToString());
                         SX = SX + double.Parse(tbx.Rows[i]["dien_nang_tt"].ToString());
+                    }
+                    else if (tbx.Rows[i]["ten_viet_tat"].ToString().Trim() == "SXÐ")
+                    {
+                        newRowTong[24] = double.Parse(tbx.Rows[i]["dien_nang_tt"].ToString());
+                        SXD = SXD + double.Parse(tbx.Rows[i]["dien_nang_tt"].ToString());
                     }
                     else if (tbx.Rows[i]["ten_viet_tat"].ToString() == "HH")
                     {
@@ -354,10 +361,15 @@ public partial class BangKeTienDien : System.Web.UI.Page
                                         BN = BN + dn;
 
                                     }
-                                    else if (dtbtemp.Rows[0]["ten_viet_tat"].ToString() == "SX")
+                                    else if (dtbtemp.Rows[0]["ten_viet_tat"].ToString().Trim() == "SX")
                                     {
                                         newRowTong[23] = dn;
                                         SX = SX + dn;
+                                    }
+                                    else if (dtbtemp.Rows[0]["ten_viet_tat"].ToString().Trim() == "SXÐ")
+                                    {
+                                        newRowTong[24] = dn;
+                                        SXD = SXD + dn;
                                     }
 
                                 }
@@ -367,7 +379,7 @@ public partial class BangKeTienDien : System.Web.UI.Page
                                     dn = Math.Round(dn, 0, MidpointRounding.AwayFromZero);
                                     sumDN = sumDN + dn;
                                     string[] muc = new string[] { };
-                                    muc = cslBC.TINH_BAC_DIEN_SH(dn, int.Parse(tbx.Rows[i]["so_ho"].ToString()));
+                                    muc = cslBC.TINH_BAC_DIEN_SH_5(dn, int.Parse(tbx.Rows[i]["so_ho"].ToString()));
                                     newRowTong[10] = muc[0];
                                     sh1 = sh1 + double.Parse(muc[0]);
                                     newRowTong[11] = muc[1];
@@ -437,17 +449,22 @@ public partial class BangKeTienDien : System.Web.UI.Page
                                         BN = BN + dn;
 
                                     }
-                                    else if (dtbtemp.Rows[0]["ten_viet_tat"].ToString() == "SX")
+                                    else if (dtbtemp.Rows[0]["ten_viet_tat"].ToString().Trim() == "SX")
                                     {
                                         newRowTong[23] = dn;
                                         SX = SX + dn;
+                                    }
+                                    else if (dtbtemp.Rows[0]["ten_viet_tat"].ToString().Trim() == "SXÐ")
+                                    {
+                                        newRowTong[24] = dn;
+                                        SXD = SXD + dn;
                                     }
 
                                 }
                                 if (dtbtemp.Rows[0]["loai_bg"].ToString().Trim() == "BT")
                                 {
                                     string[] muc = new string[] { };
-                                    muc = cslBC.TINH_BAC_DIEN_SH(dn, int.Parse(tbx.Rows[i]["so_ho"].ToString()));
+                                    muc = cslBC.TINH_BAC_DIEN_SH_5(dn, int.Parse(tbx.Rows[i]["so_ho"].ToString()));
                                     newRowTong[10] = muc[0];
                                     sh1 = sh1 + double.Parse(muc[0]);
                                     newRowTong[11] = muc[1];
@@ -513,6 +530,7 @@ public partial class BangKeTienDien : System.Web.UI.Page
         newRow4[20] = TH;
         newRow4[21] = HCSN;
         newRow4[22] = BN;
+        newRow4[24] = SXD;
         newRow4[23] = SX;
 
         tbxView.Rows.InsertAt(newRow4, 0);

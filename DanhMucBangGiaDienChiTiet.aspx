@@ -114,15 +114,27 @@
                                 <asp:Label ID="lblTenBangGia" runat="server" Text='<%# Eval("ten_bang_gia") %>'></asp:Label>
                             </ItemTemplate>
                         </asp:TemplateField>
-                        <asp:TemplateField HeaderText="Từ số">
+                        <asp:TemplateField HeaderText="Từ số cũ">
                             <ItemTemplate>
                                 <asp:Label ID="lblTuSo" runat="server" Text='<%# Eval("tu_so") %>'></asp:Label>
                             </ItemTemplate>
                             <ItemStyle HorizontalAlign="Right" />
                         </asp:TemplateField>
-                        <asp:TemplateField HeaderText="Đến số">
+                        <asp:TemplateField HeaderText="Đến số cũ">
                             <ItemTemplate>
                                 <asp:Label ID="lblDenSo" runat="server" Text='<%# Eval("den_so") %>'></asp:Label>
+                            </ItemTemplate>
+                            <ItemStyle HorizontalAlign="Right" />
+                        </asp:TemplateField>
+                        <asp:TemplateField HeaderText="Từ số mới">
+                            <ItemTemplate>
+                                <asp:Label ID="lblTuSoMoi" runat="server" Text='<%# Eval("tu_so_moi") %>'></asp:Label>
+                            </ItemTemplate>
+                            <ItemStyle HorizontalAlign="Right" />
+                        </asp:TemplateField>
+                        <asp:TemplateField HeaderText="Đến số mới">
+                            <ItemTemplate>
+                                <asp:Label ID="lblDenSoMoi" runat="server" Text='<%# Eval("den_so_moi") %>'></asp:Label>
                             </ItemTemplate>
                             <ItemStyle HorizontalAlign="Right" />
                         </asp:TemplateField>
@@ -196,15 +208,27 @@
                         </div>
                     </div>
                     <div class="user-info-row">
-                        <label class="key">Từ số:</label>
+                        <label class="key">Từ số cũ:</label>
                         <div class="value">
                             <asp:TextBox ID="txtTuSo_AddModal" type="number" ClientIDMode="Static" runat="server" Text="0" CssClass="form-control input-lg"></asp:TextBox>
                         </div>
                     </div>
                     <div class="user-info-row">
-                        <label class="key">Đến số:</label>
+                        <label class="key">Đến số cũ:</label>
                         <div class="value">
                             <asp:TextBox ID="txtDenSo_AddModal" type="number" ClientIDMode="Static" runat="server" Text="0" CssClass="form-control input-lg"></asp:TextBox>
+                        </div>
+                    </div>
+                    <div class="user-info-row">
+                        <label class="key">Từ số mới:</label>
+                        <div class="value">
+                            <asp:TextBox ID="txtTuSoMoi_AddModal" type="number" ClientIDMode="Static" runat="server" CssClass="form-control input-lg"></asp:TextBox>
+                        </div>
+                    </div>
+                    <div class="user-info-row">
+                        <label class="key">Đến số mới (để trống nếu không giới hạn):</label>
+                        <div class="value">
+                            <asp:TextBox ID="txtDenSoMoi_AddModal" type="number" ClientIDMode="Static" runat="server" CssClass="form-control input-lg"></asp:TextBox>
                         </div>
                     </div>
                     <div class="user-info-row">
@@ -278,15 +302,27 @@
                                 </div>
                             </div>
                             <div class="user-info-row">
-                                <label class="key">Từ số:</label>
+                                <label class="key">Từ số cũ:</label>
                                 <div class="value">
                                     <asp:TextBox ID="txtTuSo" type="number" Text="0" ClientIDMode="Static" runat="server" CssClass="form-control input-lg"></asp:TextBox>
                                 </div>
                             </div>
                             <div class="user-info-row">
-                                <label class="key">Đến số:</label>
+                                <label class="key">Đến số cũ:</label>
                                 <div class="value">
                                     <asp:TextBox ID="txtDenSo" type="number" Text="0" ClientIDMode="Static" runat="server" CssClass="form-control input-lg"></asp:TextBox>
+                                </div>
+                            </div>
+                            <div class="user-info-row">
+                                <label class="key">Từ số mới:</label>
+                                <div class="value">
+                                    <asp:TextBox ID="txtTuSoMoi" type="number" ClientIDMode="Static" runat="server" CssClass="form-control input-lg"></asp:TextBox>
+                                </div>
+                            </div>
+                            <div class="user-info-row">
+                                <label class="key">Đến số mới (để trống nếu không giới hạn):</label>
+                                <div class="value">
+                                    <asp:TextBox ID="txtDenSoMoi" type="number" ClientIDMode="Static" runat="server" CssClass="form-control input-lg"></asp:TextBox>
                                 </div>
                             </div>
                             <div class="user-info-row">

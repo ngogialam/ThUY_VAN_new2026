@@ -10,7 +10,6 @@ public partial class DanhMucBangGiaDienChiTiet : System.Web.UI.Page
     DataTable CusList = new DataTable();
     clsBaocao myBC = new clsBaocao();
 
-
     protected void Page_Load(object sender, EventArgs e)
     {
         if (!IsPostBack)

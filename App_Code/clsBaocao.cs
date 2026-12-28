@@ -96,6 +96,25 @@ public class clsBaocao
 
     }
 
+    public string[] TINH_BAC_DIEN_SH_5(double sanluong, int sh)
+    {
+        string[] muc = new string[] { "0", "0", "0", "0", "0", "0" };
+        double remaining = sanluong;
+        int[] width = new int[] { 100, 100, 200, 300 };
+
+        for (int i = 0; i < width.Length; i++)
+        {
+            double quota = width[i] * sh;
+            double tierUsage = Math.Min(Math.Max(0, remaining), quota);
+            muc[i] = tierUsage.ToString();
+            remaining -= tierUsage;
+        }
+
+        muc[4] = remaining.ToString();
+        muc[5] = "0";
+        return muc;
+    }
+
     public DataTable get_tram_bien_ap()
     {
         SqlConnection myConn = null;
@@ -956,7 +975,7 @@ public class clsBaocao
         cmd.Connection = myConn;
         if (id_tram_bien_ap == "0")
         {
-            sql = "select ROW_NUMBER() OVER(ORDER BY b.thu_tu ASC) as stt,b.ma_kh,b.ten_kh,b.dien_thoai,b.dia_chi,b.so_ho,d.ten_viet_tat,a.ma_cong_to, a.chi_so_cu,a.chi_so_moi,a.dien_nang_tt,a.tong_tien_sau_thue,a.id_bang_gia_dien,d.ten_viet_tat ";
+            sql = "select ROW_NUMBER() OVER(ORDER BY b.thu_tu ASC) as stt,b.ma_kh,b.ten_kh,b.dien_thoai,b.dia_chi,b.so_ho,d.ten_viet_tat,a.ma_cong_to, a.chi_so_cu,a.chi_so_moi,a.dien_nang_tt,a.tong_tien_sau_thue,a.tu_ngay,a.den_ngay,a.id_bang_gia_dien,d.ten_viet_tat ";
             sql = sql + " from hoa_don a,khach_hang b,bang_gia_dien d,tram_bien_ap e ";
             sql = sql + " where ( a.ma_kh=b.ma_kh or  a.ma_kh = b.ma_kh_cu) and a.trang_thai = 2 ";
             ///sql = sql + " and b.id_khu=c.id_khu ";
@@ -971,7 +990,7 @@ public class clsBaocao
         }
         else
         {
-            sql = "select ROW_NUMBER() OVER(ORDER BY b.thu_tu ASC) as stt,b.ma_kh,b.ten_kh,b.dien_thoai,b.dia_chi,b.so_ho,d.ten_viet_tat,a.ma_cong_to, a.chi_so_cu,a.chi_so_moi,a.dien_nang_tt,a.tong_tien_sau_thue,a.id_bang_gia_dien,d.ten_viet_tat ";
+            sql = "select ROW_NUMBER() OVER(ORDER BY b.thu_tu ASC) as stt,b.ma_kh,b.ten_kh,b.dien_thoai,b.dia_chi,b.so_ho,d.ten_viet_tat,a.ma_cong_to, a.chi_so_cu,a.chi_so_moi,a.dien_nang_tt,a.tong_tien_sau_thue,a.tu_ngay,a.den_ngay,a.id_bang_gia_dien,d.ten_viet_tat ";
             sql = sql + " from hoa_don a,khach_hang b,bang_gia_dien d,tram_bien_ap e ";
             sql = sql + " where ( a.ma_kh=b.ma_kh or  a.ma_kh = b.ma_kh_cu) and a.trang_thai = 2 ";
             ///sql = sql + " and b.id_khu=c.id_khu ";

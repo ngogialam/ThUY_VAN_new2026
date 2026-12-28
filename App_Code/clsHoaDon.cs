@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Globalization;
 using System.Text;
 using System.Data;
 using System.Data.SqlClient;
@@ -18,8 +19,8 @@ public class clsHoaDon
         string id_doanh_nghiep = myCon.get_iddoanhnghiep(HttpContext.Current.User.Identity.Name.ToString());
         string sql = "";
         if (id_tramba == "0")
-               {
-            sql = "select d.id,d.so_hd,d.mau_so,d.ky_hieu,a.ma_kh, a.ten_kh,b.ten_khu,a.dia_chi,a.email,a.dien_thoai,a.mst_kh,c.ten_viet_tat,nv.dien_thoai dt_sua_chua,d.chi_so_cu,d.chi_so_moi,d.dien_nang_tt dien_nang_tt,";
+        {
+            sql = "select d.id,d.so_hd,d.mau_so,d.ky_hieu,a.ma_kh, a.ten_kh,b.ten_khu,a.dia_chi,a.email,a.dien_thoai,a.mst_kh,a.ma_qhns,a.cccd,c.ten_viet_tat,nv.dien_thoai dt_sua_chua,d.chi_so_cu,d.chi_so_moi,d.dien_nang_tt dien_nang_tt,";
             sql = sql + "d.tong_tien_truoc_thue,d.vat_rate,d.thue_gtgt,d.tong_tien_sau_thue,d.ky_hd,d.ma_cong_to,d.tu_ngay,d.den_ngay,e.ten_tram_bien_ap, a.id_tram_bien_ap,a.id_bang_gia,a.so_ho,a.id_khu, b.id_khu,d.trang_thai,tt.ten_trang_thai";
             sql = sql + " from khach_hang a, dm_khu b,bang_gia_dien c, hoa_don d, tram_bien_ap e,dm_trang_thai_hd tt, nhan_vien nv";
             sql = sql + " where a.id_khu = b.id_khu and a.id_bang_gia=c.id_bang_gia and  a.id_tram_bien_ap=e.id_tram_bien_ap and e.nguoi_phu_trach=nv.ma_nv and  d.trang_thai=tt.trang_thai_id and d.ma_kh=a.ma_kh and d.trang_thai=" + trangthai + " and d.ky_hd='" + ky + "'";
@@ -28,7 +29,7 @@ public class clsHoaDon
         }
         else
         {
-            sql = "select d.id,d.so_hd,d.mau_so,d.ky_hieu,a.ma_kh, a.ten_kh,b.ten_khu,a.dia_chi,a.email,a.dien_thoai,a.mst_kh,c.ten_viet_tat,nv.dien_thoai dt_sua_chua,d.chi_so_cu,d.chi_so_moi,d.dien_nang_tt dien_nang_tt,";
+            sql = "select d.id,d.so_hd,d.mau_so,d.ky_hieu,a.ma_kh, a.ten_kh,b.ten_khu,a.dia_chi,a.email,a.dien_thoai,a.mst_kh,a.ma_qhns,a.cccd,c.ten_viet_tat,nv.dien_thoai dt_sua_chua,d.chi_so_cu,d.chi_so_moi,d.dien_nang_tt dien_nang_tt,";
             sql = sql + "d.tong_tien_truoc_thue,d.vat_rate,d.thue_gtgt,d.tong_tien_sau_thue,d.ky_hd,d.ma_cong_to,d.tu_ngay,d.den_ngay,e.ten_tram_bien_ap, a.id_tram_bien_ap,a.id_bang_gia,a.so_ho,a.id_khu, b.id_khu,d.trang_thai,tt.ten_trang_thai";
             sql = sql + " from khach_hang a, dm_khu b,bang_gia_dien c, hoa_don d, tram_bien_ap e,dm_trang_thai_hd tt, nhan_vien nv";
             sql = sql + " where a.id_khu = b.id_khu and a.id_bang_gia=c.id_bang_gia and  a.id_tram_bien_ap=e.id_tram_bien_ap and e.nguoi_phu_trach=nv.ma_nv and  d.trang_thai=tt.trang_thai_id and d.ma_kh=a.ma_kh and d.trang_thai=" + trangthai + " and  a.id_tram_bien_ap='" + id_tramba + "' and d.ky_hd='" + ky + "'";
@@ -112,10 +113,10 @@ public class clsHoaDon
         string id_doanh_nghiep = myCon.get_iddoanhnghiep(HttpContext.Current.User.Identity.Name.ToString());
         string sql = "";
 
-        sql = "select d.id,d.so_hd,d.mau_so,d.ky_hieu,d.ma_kh as ma_kh, d.ten_kh,b.ten_khu,a.dia_chi,a.dien_thoai,a.mst_kh,c.ten_viet_tat,nv.dien_thoai dt_sua_chua,d.chi_so_cu,d.chi_so_moi,d.dien_nang_tt dien_nang_tt,";
-        sql = sql + "d.tong_tien_truoc_thue,d.vat_rate,d.thue_gtgt,d.tong_tien_sau_thue,d.ky_hd,d.ma_cong_to,CONVERT(varchar(10), TRY_CONVERT(date, d.tu_ngay, 101), 103) AS tu_ngay , CONVERT(varchar(10), TRY_CONVERT(date, d.den_ngay, 101), 103) AS den_ngay,e.ten_tram_bien_ap, a.id_tram_bien_ap,a.id_bang_gia,a.so_ho,a.id_khu, b.id_khu,d.trang_thai,tt.ten_trang_thai";
+        sql = "select d.id,d.so_hd,d.mau_so,d.ky_hieu,d.ma_kh, d.ten_kh,b.ten_khu,a.dia_chi,a.dien_thoai,a.mst_kh,c.ten_viet_tat,nv.dien_thoai dt_sua_chua,d.chi_so_cu,d.chi_so_moi,d.dien_nang_tt dien_nang_tt,";
+        sql = sql + "d.tong_tien_truoc_thue,d.vat_rate,d.thue_gtgt,d.tong_tien_sau_thue,d.ky_hd,d.ma_cong_to,d.tu_ngay,d.den_ngay,e.ten_tram_bien_ap, a.id_tram_bien_ap,a.id_bang_gia,a.so_ho,a.id_khu, b.id_khu,d.trang_thai,tt.ten_trang_thai";
         sql = sql + " from khach_hang a, dm_khu b,bang_gia_dien c, hoa_don d, tram_bien_ap e,dm_trang_thai_hd tt, nhan_vien nv";
-        sql = sql + " where a.id_khu = b.id_khu and a.id_bang_gia=c.id_bang_gia and  a.id_tram_bien_ap=e.id_tram_bien_ap and e.nguoi_phu_trach=nv.ma_nv and  d.trang_thai=tt.trang_thai_id and ( d.ma_kh=a.ma_kh  or d.ma_kh = a.ma_kh_cu )  and d.trang_thai=" + trangthai + " and  d.id_tram_bien_ap='" + id_tramba + "' and d.ky_hd='" + ky + "'";
+        sql = sql + " where a.id_khu = b.id_khu and a.id_bang_gia=c.id_bang_gia and  a.id_tram_bien_ap=e.id_tram_bien_ap and e.nguoi_phu_trach=nv.ma_nv and  d.trang_thai=tt.trang_thai_id and d.ma_kh=a.ma_kh and d.trang_thai=" + trangthai + " and  d.id_tram_bien_ap='" + id_tramba + "' and d.ky_hd='" + ky + "'";
         sql = sql + " and d.id_doanh_nghiep = " + id_doanh_nghiep;
         sql = sql + " order by d.id,d.dien_nang_tt DESC";
 
@@ -161,7 +162,7 @@ public class clsHoaDon
         sql = sql + " and id_doanh_nghiep = " + id_doanh_nghiep;
         // sql = sql + " and d.id_doanh_nghiep = " + id_doanh_nghiep;
         //sql = "select  d.id,d.so_hd,d.mau_so,d.ky_hieu,d.ma_kh, d.ten_kh,b.ten_khu,a.dia_chi,a.dien_thoai,a.mst_kh,c.ten_viet_tat,nv.dien_thoai dt_sua_chua,d.chi_so_cu,d.chi_so_moi,d.dien_nang_tt dien_nang_tt,";
-        // sql = sql + "d.tong_tien_truoc_thue,d.vat_rate,d.thue_gtgt,d.tong_tien_sau_thue,d.ky_hd,d.ma_cong_to,CONVERT(varchar(10), TRY_CONVERT(date, d.tu_ngay, 101), 103) AS tu_ngay , CONVERT(varchar(10), TRY_CONVERT(date, d.den_ngay, 101), 103) AS den_ngay,e.ten_tram_bien_ap, a.id_tram_bien_ap,a.id_bang_gia,a.so_ho,a.id_khu, b.id_khu,d.trang_thai,tt.ten_trang_thai";
+        // sql = sql + "d.tong_tien_truoc_thue,d.vat_rate,d.thue_gtgt,d.tong_tien_sau_thue,d.ky_hd,d.ma_cong_to,d.tu_ngay,d.den_ngay,e.ten_tram_bien_ap, a.id_tram_bien_ap,a.id_bang_gia,a.so_ho,a.id_khu, b.id_khu,d.trang_thai,tt.ten_trang_thai";
         // sql = sql + " from khach_hang a, dm_khu b,bang_gia_dien c, hoa_don d, tram_bien_ap e,dm_trang_thai_hd tt, nhan_vien nv";
         // sql = sql + " where a.id_khu = b.id_khu and a.id_bang_gia=c.id_bang_gia and  a.id_tram_bien_ap=e.id_tram_bien_ap and e.nguoi_phu_trach=nv.ma_nv and  d.trang_thai=tt.trang_thai_id and d.ma_kh=a.ma_kh and d.trang_thai=" + trangthai + " and  d.id_tram_bien_ap='" + id_tramba + "' and d.ky_hd='" + ky + "'";
         // sql = sql + " and d.id_doanh_nghiep = " + id_doanh_nghiep;
@@ -385,7 +386,7 @@ public class clsHoaDon
       //  sql = sql + " and id_doanh_nghiep = " + id_doanh_nghiep;
        // sql = sql + " order by id DESC";
 
-        sql = sql + "select d.id,d.so_hd,d.mau_so,d.ky_hieu,d.ma_kh, d.ten_kh,b.ten_khu,a.dia_chi,a.email,a.dien_thoai,a.mst_kh,c.ten_viet_tat,nv.dien_thoai dt_sua_chua,d.chi_so_cu,d.chi_so_moi,d.dien_nang_tt dien_nang_tt,";
+        sql = sql + "select d.id,d.so_hd,d.mau_so,d.ky_hieu,d.ma_kh, d.ten_kh,b.ten_khu,a.dia_chi,a.email,a.dien_thoai,a.mst_kh,a.cccd,c.ten_viet_tat,nv.dien_thoai dt_sua_chua,d.chi_so_cu,d.chi_so_moi,d.dien_nang_tt dien_nang_tt,";
         sql = sql + " d.tong_tien_truoc_thue,d.vat_rate,d.thue_gtgt,d.tong_tien_sau_thue,d.ky_hd,d.ma_cong_to,d.tu_ngay,d.den_ngay,e.ten_tram_bien_ap, d.id_tram_bien_ap,d.id_bang_gia_dien,d.so_ho,d.id_khu, b.id_khu,d.trang_thai,tt.ten_trang_thai";
         sql = sql + " from khach_hang a, dm_khu b,bang_gia_dien c, hoa_don d, tram_bien_ap e,dm_trang_thai_hd tt, nhan_vien nv ";
         sql = sql + "where a.id_khu = b.id_khu and a.id_bang_gia=c.id_bang_gia and  a.id_tram_bien_ap=e.id_tram_bien_ap and e.nguoi_phu_trach=nv.ma_nv and  d.trang_thai=tt.trang_thai_id and d.ma_kh=a.ma_kh and d.trang_thai=2";
@@ -603,6 +604,8 @@ public class clsHoaDon
                 const string CusTaxCode = "mst_kh";
                 const string KindOfService = "ky_hd";
                 const string DTSuaChua = "dt_sua_chua";
+                const string CCCDan = "cccd";
+                const string MDVQHNSach = "ma_qhns";
 
                 //Core mo rong 
                 const string StartDate = "tu_ngay";
@@ -680,7 +683,30 @@ public class clsHoaDon
 
 
                     }
-                    sb.Append("</CusTaxCode><PaymentMethod>");
+                    sb.Append("</CusTaxCode>");
+                    // Thêm CCCD
+                    sb.Append("<CCCDan>");
+                    if (dr.Table.Columns.Contains(CCCDan))
+                    {
+                        string cccd = dr[CCCDan].ToString().Trim();
+                        if (cccd != "0" && cccd != "")
+                        {
+                            sb.Append(cccd);
+                        }
+                    }
+                    sb.Append("</CCCDan>");
+                    // Thêm Mã QHNS
+                    sb.Append("<MDVQHNSach>");
+                    if (dr.Table.Columns.Contains(MDVQHNSach))
+                    {
+                        string qhns = dr[MDVQHNSach].ToString().Trim();
+                        if (qhns != "0" && qhns != "")
+                        {
+                            sb.Append(qhns);
+                        }
+                    }
+                    sb.Append("</MDVQHNSach>");
+                    sb.Append("<PaymentMethod>");
                     sb.Append(convertSpecialCharacter("TM/CK"));
                     sb.Append("</PaymentMethod>");
                     string email = dr[CusEmail].ToString().Trim();
@@ -712,12 +738,12 @@ public class clsHoaDon
                     sb.Append("<FromDate>");
                     if (dr.Table.Columns.Contains(StartDate))
                     {
-                        sb.Append(dr[StartDate].ToString().Trim());
+                        sb.Append(FormatInvoiceDate(dr[StartDate]));
                     }
                     sb.Append("</FromDate><ToDate>");
                     if (dr.Table.Columns.Contains(ToDate))
                     {
-                        sb.Append(dr[ToDate].ToString().Trim());
+                        sb.Append(FormatInvoiceDate(dr[ToDate]));
                     }
                     sb.Append("</ToDate>");
 
@@ -774,6 +800,9 @@ public class clsHoaDon
                     for (k = 0; k < dtbInvLine.Rows.Count; k++)
                     {
                         DataRow drProduct = dtbInvLine.Rows[k];
+                        if (Convert.ToDouble(drProduct[ProdQuantity]) <= 0)
+                            continue;
+
                         sb.Append("<Product>");
                         // sb.Append(convertSpecialCharacter(drProduct[ProdCode].ToString().Trim()));
                         sb.Append("<ProdName>");
@@ -833,6 +862,19 @@ public class clsHoaDon
         //tao file xml
         if (objTable.Rows.Count > 0)
         {
+			if (!objTable.Columns.Contains("mst_kh"))
+            {
+                objTable.Columns.Add("mst_kh", typeof(string));
+            }
+            if (!objTable.Columns.Contains("cccd"))
+            {
+                objTable.Columns.Add("cccd", typeof(string));
+            }
+            if (!objTable.Columns.Contains("ma_qhns"))
+            {
+                objTable.Columns.Add("ma_qhns", typeof(string));
+            }
+			
             rv = new StringBuilder("<ReplaceInv>");
             StringBuilder Failed = new StringBuilder("<ReplaceInv>");
 
@@ -849,6 +891,8 @@ public class clsHoaDon
                 const string CusTaxCode = "mst_kh";
                 const string KindOfService = "ky_hd";
                 const string DTSuaChua = "dt_sua_chua";
+                const string CCCDan = "cccd";
+                const string MDVQHNSach = "ma_qhns";
 
                 //Core mo rong 
                 const string StartDate = "tu_ngay";
@@ -912,7 +956,7 @@ public class clsHoaDon
                         {
                             sb.Append(dr[CusPhone].ToString().Trim().Substring(0, 10));
                         }
-                        //sb.Append(dr[CusPhone].ToString().Trim().Substring(0,10));
+                        //sb.Append(dr[CusPhone].ToString().Trim().Substring(0,10)); 
                     }
                     sb.Append("</CusPhone><CusTaxCode>");
                     string mst = "";
@@ -926,7 +970,30 @@ public class clsHoaDon
 
 
                     }
-                    sb.Append("</CusTaxCode><PaymentMethod>");
+                    sb.Append("</CusTaxCode>");
+                    // Thêm CCCD
+                    sb.Append("<CCCDan>");
+                    if (dr.Table.Columns.Contains(CCCDan))
+                    {
+                        string cccd = dr[CCCDan].ToString().Trim();
+                        if (cccd != "0" && cccd != "")
+                        {
+                            sb.Append(cccd);
+                        }
+                    }
+                    sb.Append("</CCCDan>");
+                    // Thêm Mã QHNS
+                    sb.Append("<MDVQHNSach>");
+                    if (dr.Table.Columns.Contains(MDVQHNSach))
+                    {
+                        string qhns = dr[MDVQHNSach].ToString().Trim();
+                        if (qhns != "0" && qhns != "")
+                        {
+                            sb.Append(qhns);
+                        }
+                    }
+                    sb.Append("</MDVQHNSach>");
+                    sb.Append("<PaymentMethod>");
                     sb.Append(convertSpecialCharacter("TM/CK"));
                     sb.Append("</PaymentMethod>");
                     string email = dr[CusEmail].ToString().Trim();
@@ -958,12 +1025,12 @@ public class clsHoaDon
                     sb.Append("<FromDate>");
                     if (dr.Table.Columns.Contains(StartDate))
                     {
-                        sb.Append(dr[StartDate].ToString().Trim());
+                        sb.Append(FormatInvoiceDate(dr[StartDate]));
                     }
                     sb.Append("</FromDate><ToDate>");
                     if (dr.Table.Columns.Contains(ToDate))
                     {
-                        sb.Append(dr[ToDate].ToString().Trim());
+                        sb.Append(FormatInvoiceDate(dr[ToDate]));
                     }
                     sb.Append("</ToDate>");
 
@@ -1020,6 +1087,9 @@ public class clsHoaDon
                     for (k = 0; k < dtbInvLine.Rows.Count; k++)
                     {
                         DataRow drProduct = dtbInvLine.Rows[k];
+                        if (Convert.ToDouble(drProduct[ProdQuantity]) <= 0)
+                            continue;
+
                         sb.Append("<Product>");
                         // sb.Append(convertSpecialCharacter(drProduct[ProdCode].ToString().Trim()));
                         sb.Append("<ProdName>");
@@ -1068,23 +1138,44 @@ public class clsHoaDon
         }
         return rv.ToString();
     }
+    private string FormatInvoiceDate(object value)
+    {
+        if (value == null || value == DBNull.Value)
+            return string.Empty;
+
+        DateTime date;
+        if (value is DateTime)
+        {
+            date = (DateTime)value;
+        }
+        else if (!DateTime.TryParse(Convert.ToString(value, CultureInfo.GetCultureInfo("vi-VN")), CultureInfo.GetCultureInfo("vi-VN"), DateTimeStyles.None, out date)
+            && !DateTime.TryParse(Convert.ToString(value, CultureInfo.InvariantCulture), CultureInfo.InvariantCulture, DateTimeStyles.None, out date))
+        {
+            throw new FormatException("Ngày hóa đơn không hợp lệ: " + value);
+        }
+
+        return date.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
+    }
+
     private string convertSpecialCharacter(string xmlData)
     {
         return "<![CDATA[" + xmlData + "]]>";
     }
     //Cap Nhat tên KH mới, bảng giá mới khi thay thế hóa đơn
-    public int updateKHreplace(string makh, string tenkh,string soho, string idbg)
+   public int updateKHreplace(string makh, string tenkh,string soho, string idbg, string cccd, string mst)
     {
         clsConnect cnstr = new clsConnect();
         SqlConnection myConn = cnstr.ConnectSQL();
         string id_doanh_nghiep = myCon.get_iddoanhnghiep(HttpContext.Current.User.Identity.Name.ToString());
         // cmd.Connection = myConn;            
-        string CommandText = "update khach_hang set ten_kh=@ten_kh,so_ho=@so_ho,id_bang_gia=@id_bang_gia where ma_kh=@ma_kh and id_doanh_nghiep=@id_doanh_nghiep";
+        string CommandText = "update khach_hang set ten_kh=@ten_kh,so_ho=@so_ho,id_bang_gia=@id_bang_gia,cccd=@cccd,mst_kh=@mst_kh where ma_kh=@ma_kh and id_doanh_nghiep=@id_doanh_nghiep";
         SqlCommand cmd = new SqlCommand(CommandText, myConn);
         cmd.Parameters.AddWithValue("@ma_kh", makh);
         cmd.Parameters.AddWithValue("@so_ho", soho);
         cmd.Parameters.AddWithValue("@id_bang_gia", idbg);
         cmd.Parameters.AddWithValue("@ten_kh", tenkh);
+		cmd.Parameters.AddWithValue("@cccd", string.IsNullOrEmpty(cccd) ? (object)DBNull.Value : cccd);
+        cmd.Parameters.AddWithValue("@mst_kh", string.IsNullOrEmpty(mst) ? (object)DBNull.Value : mst);
         cmd.Parameters.AddWithValue("@id_doanh_nghiep", id_doanh_nghiep);
         int recordsAffected = 0;
         try

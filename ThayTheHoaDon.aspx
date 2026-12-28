@@ -80,6 +80,17 @@
                                     <asp:Label ID="lblMaKH" runat="server" Text='<%# Eval("ma_kh") %>'></asp:Label>
                                 </ItemTemplate>
                             </asp:TemplateField>
+							<asp:TemplateField HeaderText="CCCD" ControlStyle-Width="160px">
+                                <ItemTemplate>
+                                    <asp:TextBox ID="txtCCCD" runat="server" CssClass="form-control"></asp:TextBox>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                            <asp:TemplateField HeaderText="MST" ControlStyle-Width="160px">
+                                <ItemTemplate>
+                                    <asp:TextBox ID="txtMST" runat="server" CssClass="form-control"></asp:TextBox>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+							
                             <asp:TemplateField HeaderText="Tên khách hàng" ControlStyle-Width="280px">
                                 <ItemTemplate>
                                     <asp:TextBox ID="lblTenKH" runat="server" Text='<%# Eval("ten_kh") %>'></asp:TextBox>

@@ -119,6 +119,8 @@ public partial class DanhSachKhachHang : System.Web.UI.Page
         Label idPhuongXa = (Label)row.FindControl("lblIdPhuongXa");
         Label idHuyen = (Label)row.FindControl("lblMIdHuyen");
         Label trang_thai = (Label)row.FindControl("lblTrangThai");
+        Label idMaQhns = (Label)row.FindControl("lblMaQhns");
+        Label idCccd = (Label)row.FindControl("lblCccd");
 
         if (e.CommandName == "suaKH")
         {
@@ -136,6 +138,8 @@ public partial class DanhSachKhachHang : System.Web.UI.Page
             txtMaCongTo.Text = idMaCongTo.Text;
             txtThuTu.Text = thutu.Text;
             txtMstKH.Text = idMtsKHg.Text;
+            txtMaQhns.Text = idMaQhns.Text;
+            txtCccd.Text = idCccd.Text;
             //txtNamBH.Text = nambh.Text;
             cbKhu.SelectedValue = iddb.Text;
             drpPhuongXa.SelectedValue = idPhuongXa.Text;
@@ -194,17 +198,7 @@ public partial class DanhSachKhachHang : System.Web.UI.Page
             sb.Append(@"</script>");
             ScriptManager.RegisterClientScriptBlock(this, this.GetType(), "MyModal", sb.ToString(), false);
         }
-        else if (e.CommandName == "suaMaKH")
-        {
-            txt_editMaKH_oldCode.Text = id.Text;
-            txt_editMaKH_newCode.Text = "";
 
-            System.Text.StringBuilder sb = new System.Text.StringBuilder();
-            sb.Append(@"<script type='text/javascript'>");
-            sb.Append("$('#EditCustomerCodeModal').modal('show');");
-            sb.Append(@"</script>");
-            ScriptManager.RegisterClientScriptBlock(this, this.GetType(), "MyModal", sb.ToString(), false);
-        }
     }
 
     protected void btnLaySL_Click(object sender, EventArgs e)
@@ -222,6 +216,8 @@ public partial class DanhSachKhachHang : System.Web.UI.Page
         string ten_kh = txtTenKh_AddModal.Text.ToString().Trim();
         int id_bang_gia = int.Parse(drpBangGia_AddModal.SelectedValue.ToString());
         string dia_chi = txtDiaChi_AddModal.Text.ToString().Trim();
+        string ma_qhns = txtMaQhns_AddModal.Text.ToString().Trim();
+        string cccd = txtCccd_AddModal.Text.ToString().Trim();
         string email = txtEmail_AddModal.Text.ToString().Trim();
         int id_khu = int.Parse(drpKhu_AddModal.SelectedValue.ToString());
         string id_tram_bien_ap = drpTramBienAp_AddModal.SelectedValue.ToString();
@@ -299,6 +295,8 @@ public partial class DanhSachKhachHang : System.Web.UI.Page
         int id_bang_gia = int.Parse(drpBangGia.SelectedValue.ToString());
         string dia_chi = txtDiaChi.Text;
         string email = txtEmail.Text;
+        string ma_qhns = txtMaQhns.Text;
+        string cccd = txtCccd.Text;
         int id_khu = int.Parse(cbKhu.SelectedValue.ToString());
         string id_tram_bien_ap = drpTramBienAp.SelectedValue.ToString();
         int so_ho = int.Parse(txtSoHo.Text);
@@ -318,7 +316,7 @@ public partial class DanhSachKhachHang : System.Web.UI.Page
         try
         {
             string log = "Sửa khách hàng mã " + ma_kh;
-            myCus.cap_nhat_khach_hang(ma_kh, ten_kh, id_bang_gia, dia_chi,email, id_khu, id_tram_bien_ap, so_ho, he_so_ti, dien_thoai, mst_kh, cot_dien_so, sl_dong_ho, ma_cong_to, trang_thai, thu_tu, id_phuong_xa, id_huyen, sms);
+            myCus.cap_nhat_khach_hang(ma_kh, ten_kh, id_bang_gia, dia_chi,email, id_khu, id_tram_bien_ap, so_ho, he_so_ti, dien_thoai, mst_kh, cot_dien_so, sl_dong_ho, ma_cong_to, trang_thai, thu_tu, id_phuong_xa, id_huyen, sms, cccd, ma_qhns);
             if (selected_kh.Rows[0]["trang_thai"].ToString() != trang_thai.ToString())
             {
                 string[] list_ma_cong_to = ma_cong_to.Split('|');
@@ -463,36 +461,6 @@ public partial class DanhSachKhachHang : System.Web.UI.Page
             try
             {
                
-            }
-            catch (Exception)
-            {
-                e.Result = "0";
-            }
-        }
-    }
-
-
-
-    protected void btnCapNhatMaKH_Callback(object sender, DevExpress.Web.ASPxCallback.CallbackEventArgs e)
-    {
-        string ma_kh_cu = txt_editMaKH_oldCode.Text;
-        string ma_kh_moi = txt_editMaKH_newCode.Text.Trim();
-
-        int check_ma_kh = myCus.check_ma_khach_hang(ma_kh_moi);
-        if (check_ma_kh >= 1)
-        {
-            e.Result = "2"; // Mã khách hàng mới đã tồn tại
-        }
-        else
-        {
-             try
-            {
-                // Cập nhật mã khách hàng trong các bảng khach_hang và dm_cong_to
-                myCus.sua_ma_khach_hang(ma_kh_cu, ma_kh_moi);
-
-                e.Result = "1";
-                string log = "Sửa mã khách hàng từ: " + ma_kh_cu + " thành: " + ma_kh_moi;
-                myCon.save_log(Context.User.Identity.Name.ToString(), log, "4");
             }
             catch (Exception)
             {

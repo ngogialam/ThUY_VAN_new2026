@@ -5,6 +5,7 @@ using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 using System.Data;
+using System.Globalization;
 using NReco.PdfGenerator;
 using System.IO;
 public partial class ThayTheHoaDon : System.Web.UI.Page
@@ -65,6 +66,26 @@ public partial class ThayTheHoaDon : System.Web.UI.Page
             DDBangGia.DataSource = bang_gia_dien;
             DDBangGia.DataBind();
             DDBangGia.SelectedValue = idBG.Text.ToString();
+			
+			TextBox txtCCCD = (e.Row.FindControl("txtCCCD") as TextBox);
+            if (txtCCCD != null)
+            {
+                DataRowView rowView = e.Row.DataItem as DataRowView;
+                if (rowView != null && rowView.Row.Table.Columns.Contains("cccd"))
+                {
+                    txtCCCD.Text = rowView["cccd"].ToString();
+                }
+            }
+
+            TextBox txtMST = (e.Row.FindControl("txtMST") as TextBox);
+            if (txtMST != null)
+            {
+                DataRowView mstView = e.Row.DataItem as DataRowView;
+                if (mstView != null && mstView.Row.Table.Columns.Contains("mst_kh"))
+                {
+                    txtMST.Text = mstView["mst_kh"].ToString();
+                }
+            }
 
         }
 
@@ -75,10 +96,18 @@ public partial class ThayTheHoaDon : System.Web.UI.Page
         string fkey_cu = (GirdViewReplace.Rows[0].FindControl("lblID") as Label).Text.ToString();
         string mau_so = (GirdViewReplace.Rows[0].FindControl("lblMauSo") as Label).Text.ToString();
         string ky_hieu = (GirdViewReplace.Rows[0].FindControl("lblKyHieu") as Label).Text.ToString();
-        string ky = (GirdViewReplace.Rows[0].FindControl("idBangGia") as Label).Text.ToString();
+        string ky = (GirdViewReplace.Rows[0].FindControl("lblKy") as Label).Text.ToString();
         string makh = (GirdViewReplace.Rows[0].FindControl("lblMaKH") as Label).Text.ToString();
         string idtram_ba = (GirdViewReplace.Rows[0].FindControl("idTramBA") as Label).Text.ToString();
         string id_khu = (GirdViewReplace.Rows[0].FindControl("idKhu") as Label).Text.ToString();
+        DateTime tuNgayKy;
+        DateTime denNgayKy;
+        if (!LayNgayHoaDon(out tuNgayKy, out denNgayKy))
+        {
+            DataTable kyDates = myNCS.lay_tungay_denngay(ky);
+            tuNgayKy = Convert.ToDateTime(kyDates.Rows[0]["tu_ngay"]);
+            denNgayKy = Convert.ToDateTime(kyDates.Rows[0]["den_ngay"]);
+        }
 
         //Thông tin mới
         string tenkhnew = (GirdViewReplace.Rows[0].FindControl("lblTenKH") as TextBox).Text.ToString();
@@ -106,7 +135,7 @@ public partial class ThayTheHoaDon : System.Web.UI.Page
         } while (i < GirdViewReplace.Rows.Count && string.Compare((GirdViewReplace.Rows[i].FindControl("lblMaKH") as Label).Text.ToString(), (GirdViewReplace.Rows[i - 1].FindControl("lblMaKH") as Label).Text.ToString()) == 0);
 
         dntt = cs_moi - cs_cu;
-        total = myNCS.tinh_tien_dien(dntt, sohonew, id_bg_new);
+        total = myNCS.tinh_tien_dien_adjusted(dntt, sohonew, id_bg_new, tuNgayKy, denNgayKy);
         vatamount = vatrate * total / 100;
         //Làm tròn
         vatamount = Math.Round(vatamount, 0, MidpointRounding.AwayFromZero);
@@ -136,6 +165,32 @@ public partial class ThayTheHoaDon : System.Web.UI.Page
         updateChange();
     }
 
+    private bool LayNgayHoaDon(out DateTime tuNgay, out DateTime denNgay)
+    {
+        tuNgay = DateTime.MinValue;
+        denNgay = DateTime.MinValue;
+
+        if (GirdViewReplace.Rows.Count == 0)
+            return false;
+
+        string tuNgayText = (GirdViewReplace.Rows[0].FindControl("lblTuNgay") as TextBox).Text.Trim();
+        string denNgayText = (GirdViewReplace.Rows[0].FindControl("lblDenNgay") as TextBox).Text.Trim();
+
+        string[] formats = new[] { "dd/MM/yyyy", "d/M/yyyy", "yyyy-MM-dd", "MM/dd/yyyy" };
+        CultureInfo invariant = CultureInfo.InvariantCulture;
+        CultureInfo vietnamese = CultureInfo.GetCultureInfo("vi-VN");
+
+        bool tuNgayHopLe = DateTime.TryParseExact(tuNgayText, formats, invariant, DateTimeStyles.None, out tuNgay)
+            || DateTime.TryParseExact(tuNgayText, formats, vietnamese, DateTimeStyles.None, out tuNgay)
+            || DateTime.TryParse(tuNgayText, vietnamese, DateTimeStyles.None, out tuNgay);
+
+        bool denNgayHopLe = DateTime.TryParseExact(denNgayText, formats, invariant, DateTimeStyles.None, out denNgay)
+            || DateTime.TryParseExact(denNgayText, formats, vietnamese, DateTimeStyles.None, out denNgay)
+            || DateTime.TryParse(denNgayText, vietnamese, DateTimeStyles.None, out denNgay);
+
+        return tuNgayHopLe && denNgayHopLe;
+    }
+
     protected void btnPhatHanhHD_Click(object sender, EventArgs e)
     {
         string fkey_cu = (GirdViewReplace.Rows[0].FindControl("lblID") as Label).Text.ToString();
@@ -144,6 +199,8 @@ public partial class ThayTheHoaDon : System.Web.UI.Page
         string ky_hieu = (GirdViewReplace.Rows[0].FindControl("lblKyHieu") as Label).Text.ToString();
         string ky = (GirdViewReplace.Rows[0].FindControl("lblKy") as Label).Text.ToString();
         string makh = (GirdViewReplace.Rows[0].FindControl("lblMaKH") as Label).Text.ToString();
+		string cccdnew = (GirdViewReplace.Rows[0].FindControl("txtCCCD") as TextBox).Text.ToString();
+        string mstnew = (GirdViewReplace.Rows[0].FindControl("txtMST") as TextBox).Text.ToString();
         string idtram_ba = (GirdViewReplace.Rows[0].FindControl("idTramBA") as Label).Text.ToString();
         string id_khu = (GirdViewReplace.Rows[0].FindControl("idKhu") as Label).Text.ToString();
         string serial = drpSerial.SelectedValue.ToString();
@@ -159,13 +216,21 @@ public partial class ThayTheHoaDon : System.Web.UI.Page
         DataTable invReplace = myINV.get_hddt_theo_so_hd(sohd_cu, pattern, serial);
         
         //Thông tin thêm hóa đơn
-        string tungay = myNCS.lay_tungay_denngay(ky).Rows[0]["tu_ngay"].ToString().Substring(0, 10);
-        string denngay = myNCS.lay_tungay_denngay(ky).Rows[0]["den_ngay"].ToString().Substring(0, 10);
+        DateTime tuNgayKy;
+        DateTime denNgayKy;
+        if (!LayNgayHoaDon(out tuNgayKy, out denNgayKy))
+        {
+            DataTable kyDates = myNCS.lay_tungay_denngay(ky);
+            tuNgayKy = Convert.ToDateTime(kyDates.Rows[0]["tu_ngay"]);
+            denNgayKy = Convert.ToDateTime(kyDates.Rows[0]["den_ngay"]);
+        }
+        string tungay = tuNgayKy.ToString("yyyy-MM-dd");
+        string denngay = denNgayKy.ToString("yyyy-MM-dd");
         string user = Context.User.Identity.Name.ToString();
      
 
-        //Cập nhật tenekh, số hộ, bảng giá
-       myINV.updateKHreplace(makh, tenkhnew, sohonew.ToString(), id_bg_new);
+        //Cập nhật tên khách hàng, số hộ, bảng giá, CCCD và MST
+        myINV.updateKHreplace(makh, tenkhnew, sohonew.ToString(), id_bg_new, cccdnew, mstnew);
 
 
         //Cập nhật chỉ số
@@ -176,18 +241,30 @@ public partial class ThayTheHoaDon : System.Web.UI.Page
             string cs_moi = (GirdViewReplace.Rows[i].FindControl("txtCSMoi") as TextBox).Text.ToString();            
             string mact = (GirdViewReplace.Rows[i].FindControl("lblMaCT") as Label).Text.ToString();
             myNCS.cap_nhat_chi_so(mact, cs_moi, ky);
-
+			
+			if (!invReplace.Columns.Contains("cccd"))
+            {
+                invReplace.Columns.Add("cccd", typeof(string));
+            }
+            if (!invReplace.Columns.Contains("mst_kh"))
+            {
+                invReplace.Columns.Add("mst_kh", typeof(string));
+            }
 
             invReplace.Rows[i]["ten_kh"] = tenkhnew;
             invReplace.Rows[i]["so_ho"] = sohonew;
+			invReplace.Rows[i]["cccd"] = cccdnew;
+            invReplace.Rows[i]["mst_kh"] = mstnew;
             invReplace.Rows[i]["chi_so_moi"] = cs_moi;
             invReplace.Rows[i]["id"] = fkey_moi;
+            invReplace.Rows[i]["tu_ngay"] = tungay;
+            invReplace.Rows[i]["den_ngay"] = denngay;
             i++;
-        } while (i < GirdViewReplace.Rows.Count && string.Compare((GirdViewReplace.Rows[i].FindControl("lblMaKH") as Label).Text.ToString(), (GirdViewReplace.Rows[i - 1].FindControl("lblMaKH") as Label).Text.ToString()) == 0);
+        } while (i < GirdViewReplace.Rows.Count && i < invReplace.Rows.Count && string.Compare((GirdViewReplace.Rows[i].FindControl("lblMaKH") as Label).Text.ToString(), (GirdViewReplace.Rows[i - 1].FindControl("lblMaKH") as Label).Text.ToString()) == 0);
 
         Double dntt = Convert.ToDouble((GirdViewReplace.Rows[0].FindControl("lblDienNangTT") as Label).Text.ToString());
-      
-        Double total = myNCS.tinh_tien_dien(dntt, sohonew, id_bg_new);
+
+        Double total = myNCS.tinh_tien_dien_adjusted(dntt, sohonew, id_bg_new, tuNgayKy, denNgayKy);
         Double vatamount = vatrate * total / 100;
         //Làm tròn
         vatamount = Math.Round(vatamount, 0, MidpointRounding.AwayFromZero);
@@ -244,7 +321,7 @@ public partial class ThayTheHoaDon : System.Web.UI.Page
                 i++;
             } while (i < invReplace.Rows.Count);
          }
-        myNCS.them_moi_hoa_don_chi_tiet(idhdmoi, dntt, sohonew, id_bg_new);
+        myNCS.them_moi_hoa_don_chi_tiet_adjusted(idhdmoi, dntt, sohonew, id_bg_new, tuNgayKy, denNgayKy);
 
         string xmlData = myINV.ParseIInvoiceReplace(invReplace);
 

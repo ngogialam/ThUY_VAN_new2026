@@ -144,7 +144,7 @@
                             </Columns>
                             <Columns>
                                 <asp:BoundField DataField="sh6" HeaderStyle-HorizontalAlign="Right" ItemStyle-HorizontalAlign="Right"
-                                    HeaderText="SH6" DataFormatString="{0:0,0}" />
+                                    HeaderText="SH6" DataFormatString="{0:0,0}" Visible="false" />
                             </Columns>
                             <Columns>
                                 <asp:BoundField DataField="NT" HeaderStyle-HorizontalAlign="Right" ItemStyle-HorizontalAlign="Right"
@@ -169,6 +169,18 @@
                             <Columns>
                                 <asp:BoundField DataField="HCSN" HeaderStyle-HorizontalAlign="Right" ItemStyle-HorizontalAlign="Right"
                                     HeaderText="HCSN" DataFormatString="{0:0,0}" />
+                            </Columns>
+                            <Columns>
+                                <asp:BoundField DataField="BN" HeaderStyle-HorizontalAlign="Right" ItemStyle-HorizontalAlign="Right"
+                                    HeaderText="BN" DataFormatString="{0:0,0}" />
+                            </Columns>
+                            <Columns>
+                                <asp:BoundField DataField="SXD" HeaderStyle-HorizontalAlign="Right" ItemStyle-HorizontalAlign="Right"
+                                    HeaderText="SXÐ" DataFormatString="{0:0,0}" />
+                            </Columns>
+                            <Columns>
+                                <asp:BoundField DataField="SX" HeaderStyle-HorizontalAlign="Right" ItemStyle-HorizontalAlign="Right"
+                                    HeaderText="SX" DataFormatString="{0:0,0}" />
                             </Columns>
                             <PagerStyle BackColor="#2461BF" ForeColor="Black" HorizontalAlign="Center" />
                             <RowStyle BackColor="#EFF3FB" />

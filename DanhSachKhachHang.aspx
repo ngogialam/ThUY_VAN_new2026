@@ -21,6 +21,8 @@
             var txtMaCongTo = $('#txtMaCongTo_AddModal').val();
             var txtSoDongHo = $('#txtSoDongHo_AddModal').val();
             var txtThuTu = $('#txtThuTu_AddModal').val();
+            var txtCccd = $('#txtCccd_AddModal').val();
+            var txtMaQhns = $('#txtMaQhns_AddModal').val();
 
             if (txtTenKH === "") {
                 alert("Vui lòng nhập tên khách hàng!");
@@ -110,6 +112,19 @@
                 $('#txtThuTu_AddModal').focus();
                 return false
             }
+            // 1. Kiểm tra CCCD: 
+            if (txtCccd !== "" && isNaN(txtCccd)) {
+                alert("Căn cước công dân phải là số!");
+                $('#txtCccd_AddModal').focus();
+                return false;
+            }
+
+            // 2. Kiểm tra Mã QHNS: 
+            if (txtMaQhns !== "" && isNaN(txtMaQhns)) {
+                alert("Mã quan hệ ngân sách phải là số!");
+                $('#txtMaQhns_AddModal').focus();
+                return false;
+            }
             //var isMaCongTo = re.test(txtMaCongTo);
             //if (isMaCongTo) {
             //    alert("Bạn chỉ được nhập số!");
@@ -146,6 +161,8 @@
             var txtMaCongTo = $('#txtMaCongTo').val();
             var txtSoDongHo = $('#txtSoDongHo').val();
             var txtThuTu = $('#txtThuTu').val();
+            var txtCccd = $('#txtCccd').val();
+            var txtMaQhns = $('#txtMaQhns').val();
 
             if (txtTenKH === "") {
                 alert("Vui lòng nhập tên khách hàng!");
@@ -229,6 +246,19 @@
                 alert("Thứ tự phải lớn hơn 0!");
                 $('#txtThuTu').focus();
                 return false
+            }
+            // 1. Kiểm tra CCCD: 
+            if (txtCccd !== "" && isNaN(txtCccd)) {
+                alert("Căn cước công dân phải là số!");
+                $('#txtCccd_AddModal').focus();
+                return false;
+            }
+
+            // 2. Kiểm tra Mã QHNS: 
+            if (txtMaQhns !== "" && isNaN(txtMaQhns)) {
+                alert("Mã quan hệ ngân sách phải là số!");
+                $('#txtMaQhns_AddModal').focus();
+                return false;
             }
 
             cbCapNhat.PerformCallback()
@@ -359,28 +389,6 @@
             }
             else {
                 alert("Thêm công tơ thất bại. Vui lòng thử lại!");
-            }
-        }
-
-        //Sửa mã khách hàng
-        function onClickCapNhatMaKH() {
-            var txtNewCode = $('#txt_editMaKH_newCode').val();
-            if (txtNewCode === "") {
-                alert("Vui lòng nhập mã khách hàng mới!");
-                $('#txt_editMaKH_newCode').focus();
-                return false;
-            }
-            cbCapNhatMaKH.PerformCallback();
-        }
-
-        function onClickCapNhatMaKHComplete(s, e) {
-            if (e.result == "1") {
-                alert("Cập nhật mã khách hàng thành công");
-                location.reload();
-            } else if (e.result == "2") {
-                alert("Mã khách hàng mới đã tồn tại!");
-            } else {
-                alert("Cập nhật thất bại. Vui lòng thử lại!");
             }
         }
 
@@ -522,6 +530,16 @@
                                 <asp:Label ID="lblMtsKH" runat="server" Text='<%# Eval("mst_kh") %>'></asp:Label>
                             </ItemTemplate>
                         </asp:TemplateField>
+                        <asp:TemplateField HeaderText="Mã QHNS" Visible="False">
+                            <ItemTemplate>
+                                <asp:Label ID="lblMaQhns" runat="server" Text='<%# Eval("ma_qhns") %>'></asp:Label>
+                            </ItemTemplate>
+                        </asp:TemplateField>
+                        <asp:TemplateField HeaderText="CCCD" Visible="False">
+                            <ItemTemplate>
+                                <asp:Label ID="lblCccd" runat="server" Text='<%# Eval("cccd") %>'></asp:Label>
+                            </ItemTemplate>
+                        </asp:TemplateField>
                         <asp:TemplateField HeaderText="Cột điện số" Visible="False">
                             <ItemTemplate>
                                 <asp:Label ID="lblCotDienSo" runat="server" Text='<%# Eval("cot_dien_so") %>'></asp:Label>
@@ -560,7 +578,6 @@
                         <asp:TemplateField HeaderText="Thao tác" ItemStyle-Width="150px" HeaderStyle-CssClass="text-center" ItemStyle-CssClass="text-center">
                             <ItemTemplate>
                                 <asp:LinkButton Text="Sửa" runat="server" CommandName="suaKH" CssClass="btn btn-success" />
-                                <asp:LinkButton Text="Sửa mã KH" runat="server" CommandName="suaMaKH" CssClass="btn btn-primary" />
                                 <asp:LinkButton Text="Đổi CT" runat="server" Title="Đổi công tơ" CommandName="doiCTo" CssClass="btn btn-success" />
                             </ItemTemplate>
                         </asp:TemplateField>
@@ -653,6 +670,7 @@
                                 <asp:TextBox ID="txtHSTi_AddModal" runat="server" ClientIDMode="Static" type="number" CssClass="form-control input-lg"></asp:TextBox>
                             </div>
                         </div>
+                        
                     </div>
                     <div class="column">
                         <div class="user-info-row ">
@@ -709,6 +727,18 @@
                             <div class="value">
                                 <asp:CheckBox ID="ckbTrangThai_AddModal" runat="server" ClientIDMode="Static" />
                                 <label>Kích hoạt</label>
+                            </div>
+                        </div>
+                        <div class="user-info-row" style="border: none">
+                            <label class="key">Mã số QHNS (<span style="color: red">*</span>):</label>
+                            <div class="value">
+                                <asp:TextBox ID="txtMaQhns_AddModal" runat="server" ClientIDMode="Static" CssClass="form-control input-lg"></asp:TextBox>
+                            </div>
+                        </div>
+                        <div class="user-info-row" style="border: none">
+                            <label class="key">Số định danh (<span style="color: red">*</span>):</label>
+                            <div class="value">
+                                <asp:TextBox ID="txtCccd_AddModal" runat="server" ClientIDMode="Static" CssClass="form-control input-lg"></asp:TextBox>
                             </div>
                         </div>
                     </div>
@@ -864,6 +894,18 @@
                                         <asp:CheckBox ID="ckbTrangThai" runat="server" ClientIDMode="Static" CssClass="form-control input-lg noBorder" Text="Kích hoạt" />
                                     </div>
                                 </div>
+                                <div class="user-info-row" style="border: none">
+                                    <label class="key">Mã số QHNS (<span style="color: red">*</span>):</label>
+                                    <div class="value">
+                                        <asp:TextBox ID="txtMaQhns" runat="server" ClientIDMode="Static" CssClass="form-control input-lg"></asp:TextBox>
+                                    </div>
+                                </div>
+                                <div class="user-info-row" style="border: none">
+                                    <label class="key">Số định danh (<span style="color: red">*</span>):</label>
+                                    <div class="value">
+                                        <asp:TextBox ID="txtCccd" runat="server" ClientIDMode="Static" CssClass="form-control input-lg"></asp:TextBox>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         <div class="modal-footer">
@@ -1000,46 +1042,6 @@
         <Triggers>
             <asp:AsyncPostBackTrigger ControlID="GridViewEman" EventName="RowCommand" />
         </Triggers>
-    </asp:UpdatePanel>
-
-     <%--Sửa mã khách hàng--%>
-    <asp:UpdatePanel ID="UpdatePanelMaKH" runat="server">
-        <ContentTemplate>
-            <div class="modal fade" id="EditCustomerCodeModal" tabindex="-1" role="dialog" aria-labelledby="EditCustomerCodeModal" aria-hidden="true">
-                <div class="modal-dialog modal-lg" role="document">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title">Sửa mã khách hàng</h5>
-                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                <span aria-hidden="true">&times;</span>
-                            </button>
-                        </div>
-                        <div class="modal-body">
-                            <div class="user-info-row" style="border: none; padding: 5px; margin-bottom: 10px">
-                                <label class="key">Mã khách hàng cũ:</label>
-                                <div class="value">
-                                    <asp:TextBox ID="txt_editMaKH_oldCode" runat="server" ClientIDMode="Static" CssClass="form-control input-lg" ReadOnly="true"></asp:TextBox>
-                                </div>
-                            </div>
-                           
-                            <div class="user-info-row">
-                                <label class="key">Mã khách hàng mới:</label>
-                                <div class="value">
-                                    <asp:TextBox ID="txt_editMaKH_newCode" runat="server" ClientIDMode="Static" CssClass="form-control input-lg"></asp:TextBox>
-                                </div>
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-success" onclick="onClickCapNhatMaKH();">Cập nhật</button>
-                                <button type="button" class="btn btn-secondary" data-dismiss="modal">Quay lại</button>
-                                <dx:aspxcallback id="cbCapNhatMaKH" clientinstancename="cbCapNhatMaKH" clientidmode="Static" runat="server" oncallback="btnCapNhatMaKH_Callback">
-                                      <ClientSideEvents CallbackComplete="onClickCapNhatMaKHComplete" />
-                                    </dx:aspxcallback>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </ContentTemplate>
     </asp:UpdatePanel>
 </asp:Content>
 
